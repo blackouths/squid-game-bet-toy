@@ -575,8 +575,8 @@ function riverModel(inp) {
 
     var seen = m.pot + m.swing;
     $('equiv-like').textContent = 'A bet is a share of the pot, and the player without a button sees a pot of ' + money(seen) + ', not ' + money(m.pot) +
-      '. Your ' + money(m.bet) + ' bet is ' + pct0(m.playsLikeShare) + ' of it, so it gets the frequencies a ' + pct0(m.playsLikeShare) +
-      ' pot bet gets in regular poker.';
+      '. Your ' + money(m.bet) + ' bet is ' + pct0(m.playsLikeShare) + ' of it, so it gets the frequencies that a bet of ' + pct0(m.playsLikeShare) +
+      ' of the pot gets in regular poker.';
     $('eq-your').textContent = 'Your bet, ' + money(m.bet);
     $('eq-your-chips').textContent = state.bet + '%';
     $('eq-your-seen').textContent = pct0(m.playsLikeShare);
