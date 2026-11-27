@@ -27,8 +27,9 @@ img { max-width: 100%; }
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-/* Layout: the Squid reference-card look. A header with the game badge, a control rail, one column of panels.
-   Grey is regular poker; emerald, the classic game's colour, is the player without a button. One dark theme by choice. */
+/* Layout: the Squid reference-card look. A header with the game badge, two views behind tabs (Explore, Practice),
+   each a rail beside one column. Grey is regular poker; emerald, the classic game's colour, is the player without
+   a button. One dark theme by choice. */
 :root {
   --bg: #0e1116;
   --panel: #151a21;
@@ -47,19 +48,22 @@ img { max-width: 100%; }
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 .page {
   max-width: 1180px; margin: 0 auto;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: 30px 60px;
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 40px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px;
 }
 h1, h2, h3, p, figure, dl, dd { margin: 0; }
+main { min-width: 0; }
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .small { font-size: 0.875rem; color: var(--mute); }
 .prose { max-width: 44rem; color: var(--ink-2); }
 .prose strong, .prose b { color: var(--ink); font-weight: 600; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .head { display: grid; gap: 14px; min-width: 0; }
 .head-top { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
@@ -74,6 +78,19 @@ h1 em { font-style: normal; color: var(--value); }
 .sub { max-width: 54rem; font-size: 1.0625rem; color: var(--ink-2); }
 .sub strong { color: var(--ink); font-weight: 600; }
 
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; min-width: 0; }
+.tabs { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.tabs button { font: inherit; font-weight: 600; line-height: 1.2; padding: 9px 20px; border: 0; border-radius: 9px; background: transparent; color: var(--mute); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--panel-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.game { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; font-size: 0.9375rem; color: var(--ink-2); }
+.field { display: inline-flex; align-items: center; gap: 8px; }
+.game input {
+  font-family: var(--mono); font-size: 0.9375rem; font-weight: 500; width: 5.25rem; padding: 7px 8px; text-align: right;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink);
+}
+
+.view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 40px; min-width: 0; }
+.practice .rail { order: 2; }
 .rail { display: grid; gap: 22px; align-content: start; align-self: start; min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
 .ctl { display: grid; gap: 9px; min-width: 0; }
 .ctl-top { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
@@ -91,11 +108,7 @@ input[type="range"] { width: 100%; margin: 0; height: 28px; accent-color: var(--
 .pip.on { background: var(--value); border-color: transparent; }
 .pip-cap { font-size: 0.9375rem; color: var(--ink-2); }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.game { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; font-size: 0.9375rem; color: var(--ink-2); }
-.game input {
-  font-family: var(--mono); font-size: 0.9375rem; font-weight: 500; width: 6.5rem; padding: 6px 8px; text-align: right;
-  border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink);
-}
+button:disabled, input:disabled { opacity: 0.45; cursor: default; }
 .key { display: grid; gap: 4px; font-size: 0.9375rem; color: var(--regular); padding-top: 14px; border-top: 1px solid var(--line); }
 .key span::before { content: ""; display: inline-block; width: 18px; height: 3px; border-radius: 2px; margin-right: 8px; vertical-align: middle; background: var(--regular); }
 .key .k-acc { color: var(--value); }
@@ -112,11 +125,13 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-heig
 .t b { display: block; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.55rem; line-height: 1; font-weight: 700; }
 .t.swing { border-color: var(--value); }
 .t.swing b { color: var(--value); }
+.t.ask { border-style: dashed; border-color: var(--line-strong); }
+.t.ask b { color: var(--mute); }
 .op { align-self: center; font-size: 1.4rem; font-weight: 600; color: var(--mute); }
 .bars { display: grid; gap: 10px; }
 .bar-row { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); gap: 4px 12px; align-items: center; font-size: 0.9375rem; color: var(--ink-2); }
-.bar { display: flex; height: 14px; }
-.bar span { display: block; height: 100%; }
+.barline { display: flex; height: 14px; }
+.barline span { display: block; height: 100%; }
 .seg-chips { background: var(--regular); border-radius: 4px 0 0 4px; }
 .seg-chips.only { border-radius: 4px; }
 .seg-swing { background: var(--value); border-radius: 0 4px 4px 0; }
@@ -146,6 +161,8 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-heig
   .t { flex: none; flex-direction: row; align-items: baseline; gap: 12px; }
   .t b { white-space: nowrap; }
   .bar-row { grid-template-columns: minmax(0, 1fr); }
+  .sizing-row .go { flex: 1 1 100%; }
+  .result .go { width: 100%; }
 }
 
 .tbl-wrap { overflow-x: auto; max-width: 44rem; }
@@ -170,9 +187,12 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-heig
 .plot .ln.acc { stroke: var(--value); }
 .plot .dot.reg { fill: var(--regular); }
 .plot .dot.acc { fill: var(--value); }
+.plot .dot.you { fill: var(--ink); }
 .plot .ring { fill: var(--bg); stroke-width: 1.75; }
 .plot .ring.reg { stroke: var(--regular); }
 .plot .ring.acc { stroke: var(--value); }
+.plot .band { fill: var(--value); opacity: 0.16; }
+.plot .tick { stroke: var(--regular); stroke-width: 2.5; stroke-linecap: round; }
 .plot text { font-family: var(--mono); font-size: 12px; font-weight: 500; fill: var(--mute); }
 .plot text.xt { font-family: var(--sans); font-size: 13px; fill: var(--mute); }
 .plot text.at { fill: var(--ink); font-weight: 700; }
@@ -190,10 +210,60 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-heig
 .read { display: grid; gap: 6px; max-width: 44rem; padding: 14px 16px; border-radius: 12px; background: var(--panel); color: var(--ink-2); font-size: 0.9375rem; }
 .read b { color: var(--ink); font-weight: 600; }
 
+/* Practice: the session in the rail, one hand laid out like a reference card. */
+.score { display: grid; }
+.score div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+.score div:first-child { border-top: 0; padding-top: 0; }
+.score dt { color: var(--ink-2); font-size: 0.9375rem; }
+.score dd { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.15rem; }
+.score dd.none { font-family: var(--sans); font-weight: 400; font-size: 0.875rem; color: var(--mute); }
+.ref { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 0.9375rem; color: var(--ink-2); padding-top: 14px; border-top: 1px solid var(--line); }
+.ref b { color: var(--ink); font-weight: 700; white-space: nowrap; }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.switch i { flex: none; position: relative; width: 40px; height: 24px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--panel-2); }
+.switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--mute); transition: transform 0.15s; }
+.switch[aria-checked="true"] i { background: var(--value); border-color: transparent; }
+.switch[aria-checked="true"] i::after { transform: translateX(16px); background: var(--on-value); }
+.ghost { justify-self: start; font: inherit; font-size: 0.9375rem; font-weight: 500; line-height: 1.2; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink-2); cursor: pointer; }
+
+.hand { display: grid; gap: 18px; min-width: 0; max-width: 46rem; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.hand-top { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; }
+.hand-top b { font-weight: 600; }
+.seats { display: flex; align-items: flex-start; gap: 8px; }
+.seat { flex: 1 1 0; min-width: 0; max-width: 44px; display: grid; gap: 8px; justify-items: center; }
+.seat i { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 25%; border: 1.5px solid var(--line-strong); }
+.seat.on i { background: var(--value); border-color: transparent; }
+.seat.in i { outline: 2px solid var(--ink); outline-offset: 2px; }
+.seat small { min-height: 0.8rem; font-size: 0.8rem; font-weight: 600; line-height: 1; color: var(--ink); white-space: nowrap; }
+.status { display: flex; flex-wrap: wrap; gap: 6px 22px; font-weight: 600; }
+.status span { display: inline-flex; align-items: center; gap: 8px; }
+.status i { flex: none; display: block; width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid var(--line-strong); }
+.status i.on { background: var(--value); border-color: transparent; }
+.hand .t, .hand .read { background: var(--bg); }
+.hand .read { max-width: none; }
+.sizing { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+.sizing label { font-weight: 600; }
+.sizing output { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.55rem; line-height: 1; }
+.bet-sub { font-size: 0.9375rem; color: var(--ink-2); }
+.sizing-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; }
+.go { font: inherit; font-weight: 600; line-height: 1.2; padding: 11px 22px; border: 0; border-radius: 10px; background: var(--value); color: var(--on-value); cursor: pointer; }
+.result { display: grid; gap: 14px; padding-top: 18px; border-top: 1px solid var(--line); animation: reveal 0.22s ease-out; }
+@keyframes reveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.verdict { display: flex; align-items: baseline; gap: 4px 14px; flex-wrap: wrap; }
+.verdict b { font-family: var(--display); font-weight: 600; font-size: 1.75rem; line-height: 1.1; word-spacing: 0.08em; }
+.verdict b.hit { color: var(--value); }
+.verdict span { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 500; color: var(--ink-2); }
+.hand .plot .ring { fill: var(--panel); }
+.hand .plot text.lab, .hand .plot text.val { stroke: var(--panel); }
+@media (prefers-reduced-motion: reduce) {
+  .result { animation: none; }
+  .switch i::after { transition: none; }
+}
+
 @media (min-width: 1000px) {
-  .page { grid-template-columns: 300px minmax(0, 1fr); }
-  .head { grid-column: 1 / -1; }
+  .view { grid-template-columns: 300px minmax(0, 1fr); }
   .rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 18px); }
+  .practice .rail { order: 0; }
 }
 </style>
 </head>
@@ -204,169 +274,238 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-heig
       <h1><span>Squid Game</span> <span>Bet Toy</span> <em>&middot; classic</em></h1>
       <div class="badge"><b id="badge-bill"></b> bill</div>
     </div>
-    <p class="sub"><strong id="game-line"></strong> In the squid game, winning a pot can also win you a button, so the same river pot is worth more to the player who still needs one. Move the bet and see what that does to bluffing and calling, against regular poker.</p>
+    <p class="sub"><strong id="game-line"></strong> In the squid game, winning a pot can also win you a button, so the same river pot is worth more to the player who still needs one. Explore what that does to a bet, then practise sizing your own.</p>
   </header>
 
-  <aside class="rail" aria-label="The spot">
-    <div class="ctl">
-      <div class="ctl-top"><label for="bet">Bet size</label><output id="bet-out" for="bet"></output></div>
-      <input type="range" id="bet" min="10" max="200" step="1" value="75">
-      <div class="presets" role="group" aria-label="Common bet sizes">
-        <button type="button" id="bet-33" data-bet="33" aria-label="One third of the pot">&#8531;</button>
-        <button type="button" id="bet-50" data-bet="50" aria-label="Half the pot">&frac12;</button>
-        <button type="button" id="bet-75" data-bet="75" aria-label="Three quarters of the pot">&frac34;</button>
-        <button type="button" id="bet-100" data-bet="100" aria-label="The pot">Pot</button>
-        <button type="button" id="bet-150" data-bet="150" aria-label="One and a half times the pot">1.5&times;</button>
-      </div>
+  <div class="bar">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Explore or practise">
+      <button type="button" role="tab" id="tab-explore" aria-controls="view-explore" aria-selected="true">Explore</button>
+      <button type="button" role="tab" id="tab-practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">Practice</button>
     </div>
-    <div class="ctl">
-      <div class="ctl-top"><label for="pot">Pot before the bet</label><output id="pot-out" for="pot"></output></div>
-      <input type="range" id="pot" min="100" max="3000" step="50" value="600">
+    <div class="game" role="group" aria-label="Your table">
+      <span class="field"><label for="players">Players</label><input type="number" id="players" min="3" max="10" step="1" value="8" inputmode="numeric"></span>
+      <span class="field"><label for="bill">Bill, $</label><input type="number" id="bill" min="1" step="10" value="450" inputmode="numeric"></span>
     </div>
-    <div class="ctl">
-      <div class="lab" id="pips-lab">Who has a button</div>
-      <div class="pips" id="pips" role="group" aria-labelledby="pips-lab"></div>
-      <div class="pip-cap" id="pip-cap"></div>
-    </div>
-    <div class="game">
-      <label for="players">Players at the table</label>
-      <input type="number" id="players" min="3" max="10" step="1" value="8" inputmode="numeric">
-      <label for="bill">The bill, $</label>
-      <input type="number" id="bill" min="1" step="10" value="450" inputmode="numeric">
-    </div>
-    <div class="key">
-      <span>Regular poker</span>
-      <span class="k-acc">The player without a button</span>
-    </div>
-  </aside>
+  </div>
 
-  <main class="main">
-    <section aria-labelledby="h-pots">
-      <h2 id="h-pots">What each player is playing for</h2>
-      <div class="pot">
-        <div class="t"><small>Chips in the pot</small><b id="t-chips"></b></div>
-        <span class="op" aria-hidden="true">+</span>
-        <div class="t swing"><small>The swing, for the player without a button</small><b id="t-swing"></b></div>
-        <span class="op" aria-hidden="true">=</span>
-        <div class="t"><small>The pot that player sees</small><b id="t-seen"></b></div>
-      </div>
-      <div class="bars" aria-hidden="true">
-        <div class="bar-row"><span>Without a button</span><div class="bar"><span class="seg-chips" id="seg-need-chips"></span><span class="seg-swing" id="seg-need-swing"></span></div></div>
-        <div class="bar-row"><span>With a button</span><div class="bar"><span class="seg-chips only" id="seg-safe-chips"></span></div></div>
-      </div>
-      <p class="prose" id="swing-text"></p>
-    </section>
-
-    <section aria-labelledby="h-sit">
-      <h2 id="h-sit">The same bet in two situations</h2>
-      <div class="panels">
-        <div class="panel">
-          <div class="who"><span class="glyph" aria-hidden="true"><i></i><em>into</em><i class="on"></i></span><h3>The player without a button bets</h3></div>
-          <p class="small">The caller has a button.</p>
-          <dl class="rows">
-            <div class="row"><dt>Folds a bluff needs to break even</dt><dd id="a-fold"></dd></div>
-            <div class="row"><dt>Calls needed, so a bluff only breaks even</dt><dd id="a-call"></dd></div>
-            <div class="row"><dt>Equity a call needs to break even</dt><dd id="a-eq"></dd></div>
-            <div class="row"><dt>Bluffs per 100 value bets that leave the caller indifferent</dt><dd id="a-per"></dd></div>
-            <div class="rows-head">In dollars</div>
-            <div class="row"><dt>A bluff, if the caller folds the regular-poker amount</dt><dd id="a-bluff"></dd></div>
-            <div class="row"><dt>A call, if the bettor bluffs the regular-poker amount</dt><dd id="a-callev"></dd></div>
-            <div class="row"><dt>Betting the best hand, if the caller defends correctly</dt><dd id="a-value"></dd></div>
-          </dl>
-        </div>
-        <div class="panel">
-          <div class="who"><span class="glyph" aria-hidden="true"><i class="on"></i><em>into</em><i></i></span><h3>The player with a button bets</h3></div>
-          <p class="small">The caller has no button.</p>
-          <dl class="rows">
-            <div class="row"><dt>Folds a bluff needs to break even</dt><dd id="b-fold"></dd></div>
-            <div class="row"><dt>Calls needed, so a bluff only breaks even</dt><dd id="b-call"></dd></div>
-            <div class="row"><dt>Equity a call needs to break even</dt><dd id="b-eq"></dd></div>
-            <div class="row"><dt>Bluffs per 100 value bets that leave the caller indifferent</dt><dd id="b-per"></dd></div>
-            <div class="rows-head">In dollars</div>
-            <div class="row"><dt>A bluff, if the caller folds the regular-poker amount</dt><dd id="b-bluff"></dd></div>
-            <div class="row"><dt>A call, if the bettor bluffs the regular-poker amount</dt><dd id="b-callev"></dd></div>
-            <div class="row"><dt>Betting the best hand, if the caller defends correctly</dt><dd id="b-value"></dd></div>
-          </dl>
-        </div>
-      </div>
-      <p class="prose">The player without a button has more to win, so the other player has to call their bets more often and bluff into them less often. Each situation moves one side only: how often a bluff must work depends on what the bettor wins, and the price of a call depends on what the caller wins.</p>
-    </section>
-
-    <section aria-labelledby="h-equiv">
-      <h2 id="h-equiv">The equivalent bet size</h2>
-      <p class="prose" id="equiv-like"></p>
-      <div class="tbl-wrap">
-        <table class="equiv">
-          <thead>
-            <tr><th scope="col">Bet</th><th scope="col">Share of the chips</th><th scope="col">Share of the pot the player without a button sees</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row" id="eq-your"></th><td id="eq-your-chips"></td><td id="eq-your-seen"></td></tr>
-            <tr><th scope="row" id="eq-equiv"></th><td id="eq-equiv-chips"></td><td id="eq-equiv-seen" class="hit"></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="prose" id="equiv-value"></p>
-    </section>
-
-    <section aria-labelledby="h-size">
-      <h2 id="h-size">How it changes with bet size</h2>
-      <div class="charts">
-        <figure class="fig">
-          <figcaption><h3>Folds a bluff needs</h3><span class="small">Regular poker against a bettor without a button. The ring is the bet that needs the regular folds again.</span></figcaption>
-          <div class="plot" id="chart-fold"></div>
-        </figure>
-        <figure class="fig">
-          <figcaption><h3>Equity a call needs</h3><span class="small">Regular poker against a caller without a button. The ring is the bet that needs the regular equity again.</span></figcaption>
-          <div class="plot" id="chart-equity"></div>
-        </figure>
-      </div>
-      <p class="prose" id="size-text"></p>
-    </section>
-
-    <section aria-labelledby="h-try">
-      <h2 id="h-try">Try your own frequencies</h2>
-      <div class="charts">
-        <div class="try-block">
-          <div class="ctl">
-            <div class="ctl-top"><label for="fold">The caller folds this often</label><output id="fold-out" for="fold"></output></div>
-            <input type="range" id="fold" min="0" max="100" step="1" value="50">
+  <main>
+    <div class="view explore" id="view-explore" role="tabpanel" aria-labelledby="tab-explore">
+      <aside class="rail" aria-label="The spot">
+        <div class="ctl">
+          <div class="ctl-top"><label for="bet">Bet size</label><output id="bet-out" for="bet"></output></div>
+          <input type="range" id="bet" min="10" max="200" step="1" value="75">
+          <div class="presets" role="group" aria-label="Common bet sizes">
+            <button type="button" id="bet-33" data-bet="33" aria-label="One third of the pot">&#8531;</button>
+            <button type="button" id="bet-50" data-bet="50" aria-label="Half the pot">&frac12;</button>
+            <button type="button" id="bet-75" data-bet="75" aria-label="Three quarters of the pot">&frac34;</button>
+            <button type="button" id="bet-100" data-bet="100" aria-label="The pot">Pot</button>
+            <button type="button" id="bet-150" data-bet="150" aria-label="One and a half times the pot">1.5&times;</button>
           </div>
-          <p class="prose" id="fold-text"></p>
-          <figure class="fig">
-            <figcaption><h3>$EV of the bet as a bluff</h3><span class="small">Rings mark where a bluff breaks even.</span></figcaption>
-            <div class="plot" id="chart-bluff"></div>
-          </figure>
         </div>
-        <div class="try-block">
-          <div class="ctl">
-            <div class="ctl-top"><label for="bluff">The bet is a bluff this often</label><output id="bluff-out" for="bluff"></output></div>
-            <input type="range" id="bluff" min="0" max="60" step="1" value="35">
-          </div>
-          <p class="prose" id="bluff-text"></p>
-          <figure class="fig">
-            <figcaption><h3>$EV of calling the bet</h3><span class="small">Rings mark where a call breaks even.</span></figcaption>
-            <div class="plot" id="chart-call"></div>
-          </figure>
+        <div class="ctl">
+          <div class="ctl-top"><label for="pot">Pot before the bet</label><output id="pot-out" for="pot"></output></div>
+          <input type="range" id="pot" min="100" max="3000" step="50" value="600">
         </div>
-      </div>
-    </section>
+        <div class="ctl">
+          <div class="lab" id="pips-lab">Who has a button</div>
+          <div class="pips" id="pips" role="group" aria-labelledby="pips-lab"></div>
+          <div class="pip-cap" id="pip-cap"></div>
+        </div>
+        <div class="key">
+          <span>Regular poker</span>
+          <span class="k-acc">The player without a button</span>
+        </div>
+      </aside>
 
-    <section aria-labelledby="h-notes">
-      <h2 id="h-notes">What this model assumes</h2>
-      <ul class="notes">
-        <li>Two players reach the river. One bets once, and the other calls or folds.</li>
-        <li>The bettor holds either the best hand or a bluff. The caller holds a hand that beats only a bluff.</li>
-        <li>Whoever wins the pot takes a button if they need one. A player who already has one gains nothing extra.</li>
-        <li>Every player is equally likely to win each later pot.</li>
-        <li>Raises, split pots and pots with more than two players are left out. Full ranges of real hands will shift by less tidy amounts.</li>
-      </ul>
-      <div class="read">
-        <p><b>Folds a bluff needs</b> = bet / (pot + bettor's swing + bet)</p>
-        <p><b>Equity a call needs</b> = bet / (pot + 2 &times; bet + caller's swing)</p>
-        <p><b>Equivalent bet</b> = chosen share &times; (pot + swing)</p>
+      <div class="main">
+        <section aria-labelledby="h-pots">
+          <h2 id="h-pots">What each player is playing for</h2>
+          <div class="pot">
+            <div class="t"><small>Chips in the pot</small><b id="t-chips"></b></div>
+            <span class="op" aria-hidden="true">+</span>
+            <div class="t swing"><small>The swing, for the player without a button</small><b id="t-swing"></b></div>
+            <span class="op" aria-hidden="true">=</span>
+            <div class="t"><small>The pot that player sees</small><b id="t-seen"></b></div>
+          </div>
+          <div class="bars" aria-hidden="true">
+            <div class="bar-row"><span>Without a button</span><div class="barline"><span class="seg-chips" id="seg-need-chips"></span><span class="seg-swing" id="seg-need-swing"></span></div></div>
+            <div class="bar-row"><span>With a button</span><div class="barline"><span class="seg-chips only" id="seg-safe-chips"></span></div></div>
+          </div>
+          <p class="prose" id="swing-text"></p>
+        </section>
+
+        <section aria-labelledby="h-sit">
+          <h2 id="h-sit">The same bet in two situations</h2>
+          <div class="panels">
+            <div class="panel">
+              <div class="who"><span class="glyph" aria-hidden="true"><i></i><em>into</em><i class="on"></i></span><h3>The player without a button bets</h3></div>
+              <p class="small">The caller has a button.</p>
+              <dl class="rows">
+                <div class="row"><dt>Folds a bluff needs to break even</dt><dd id="a-fold"></dd></div>
+                <div class="row"><dt>Calls needed, so a bluff only breaks even</dt><dd id="a-call"></dd></div>
+                <div class="row"><dt>Equity a call needs to break even</dt><dd id="a-eq"></dd></div>
+                <div class="row"><dt>Bluffs per 100 value bets that leave the caller indifferent</dt><dd id="a-per"></dd></div>
+                <div class="rows-head">In dollars</div>
+                <div class="row"><dt>A bluff, if the caller folds the regular-poker amount</dt><dd id="a-bluff"></dd></div>
+                <div class="row"><dt>A call, if the bettor bluffs the regular-poker amount</dt><dd id="a-callev"></dd></div>
+                <div class="row"><dt>Betting the best hand, if the caller defends correctly</dt><dd id="a-value"></dd></div>
+              </dl>
+            </div>
+            <div class="panel">
+              <div class="who"><span class="glyph" aria-hidden="true"><i class="on"></i><em>into</em><i></i></span><h3>The player with a button bets</h3></div>
+              <p class="small">The caller has no button.</p>
+              <dl class="rows">
+                <div class="row"><dt>Folds a bluff needs to break even</dt><dd id="b-fold"></dd></div>
+                <div class="row"><dt>Calls needed, so a bluff only breaks even</dt><dd id="b-call"></dd></div>
+                <div class="row"><dt>Equity a call needs to break even</dt><dd id="b-eq"></dd></div>
+                <div class="row"><dt>Bluffs per 100 value bets that leave the caller indifferent</dt><dd id="b-per"></dd></div>
+                <div class="rows-head">In dollars</div>
+                <div class="row"><dt>A bluff, if the caller folds the regular-poker amount</dt><dd id="b-bluff"></dd></div>
+                <div class="row"><dt>A call, if the bettor bluffs the regular-poker amount</dt><dd id="b-callev"></dd></div>
+                <div class="row"><dt>Betting the best hand, if the caller defends correctly</dt><dd id="b-value"></dd></div>
+              </dl>
+            </div>
+          </div>
+          <p class="prose">The player without a button has more to win, so the other player has to call their bets more often and bluff into them less often. Each situation moves one side only: how often a bluff must work depends on what the bettor wins, and the price of a call depends on what the caller wins.</p>
+        </section>
+
+        <section aria-labelledby="h-equiv">
+          <h2 id="h-equiv">The equivalent bet size</h2>
+          <p class="prose" id="equiv-like"></p>
+          <div class="tbl-wrap">
+            <table class="equiv">
+              <thead>
+                <tr><th scope="col">Bet</th><th scope="col">Share of the chips</th><th scope="col">Share of the pot the player without a button sees</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row" id="eq-your"></th><td id="eq-your-chips"></td><td id="eq-your-seen"></td></tr>
+                <tr><th scope="row" id="eq-equiv"></th><td id="eq-equiv-chips"></td><td id="eq-equiv-seen" class="hit"></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="prose" id="equiv-value"></p>
+        </section>
+
+        <section aria-labelledby="h-size">
+          <h2 id="h-size">How it changes with bet size</h2>
+          <div class="charts">
+            <figure class="fig">
+              <figcaption><h3>Folds a bluff needs</h3><span class="small">Regular poker against a bettor without a button. The ring is the bet that needs the regular folds again.</span></figcaption>
+              <div class="plot" id="chart-fold"></div>
+            </figure>
+            <figure class="fig">
+              <figcaption><h3>Equity a call needs</h3><span class="small">Regular poker against a caller without a button. The ring is the bet that needs the regular equity again.</span></figcaption>
+              <div class="plot" id="chart-equity"></div>
+            </figure>
+          </div>
+          <p class="prose" id="size-text"></p>
+        </section>
+
+        <section aria-labelledby="h-try">
+          <h2 id="h-try">Try your own frequencies</h2>
+          <div class="charts">
+            <div class="try-block">
+              <div class="ctl">
+                <div class="ctl-top"><label for="fold">The caller folds this often</label><output id="fold-out" for="fold"></output></div>
+                <input type="range" id="fold" min="0" max="100" step="1" value="50">
+              </div>
+              <p class="prose" id="fold-text"></p>
+              <figure class="fig">
+                <figcaption><h3>$EV of the bet as a bluff</h3><span class="small">Rings mark where a bluff breaks even.</span></figcaption>
+                <div class="plot" id="chart-bluff"></div>
+              </figure>
+            </div>
+            <div class="try-block">
+              <div class="ctl">
+                <div class="ctl-top"><label for="bluff">The bet is a bluff this often</label><output id="bluff-out" for="bluff"></output></div>
+                <input type="range" id="bluff" min="0" max="60" step="1" value="35">
+              </div>
+              <p class="prose" id="bluff-text"></p>
+              <figure class="fig">
+                <figcaption><h3>$EV of calling the bet</h3><span class="small">Rings mark where a call breaks even.</span></figcaption>
+                <div class="plot" id="chart-call"></div>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="h-notes">
+          <h2 id="h-notes">What this model assumes</h2>
+          <ul class="notes">
+            <li>Two players reach the river. One bets once, and the other calls or folds.</li>
+            <li>The bettor holds either the best hand or a bluff. The caller holds a hand that beats only a bluff.</li>
+            <li>Whoever wins the pot takes a button if they need one. A player who already has one gains nothing extra.</li>
+            <li>Every player is equally likely to win each later pot.</li>
+            <li>Raises, split pots and pots with more than two players are left out. Full ranges of real hands will shift by less tidy amounts.</li>
+          </ul>
+          <div class="read">
+            <p><b>Folds a bluff needs</b> = bet / (pot + bettor's swing + bet)</p>
+            <p><b>Equity a call needs</b> = bet / (pot + 2 &times; bet + caller's swing)</p>
+            <p><b>Equivalent bet</b> = chosen share &times; (pot + swing)</p>
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
+
+    <div class="view practice" id="view-practice" role="tabpanel" aria-labelledby="tab-practice" hidden>
+      <aside class="rail" aria-label="Your session">
+        <dl class="score">
+          <div><dt>Hands</dt><dd id="g-hands"></dd></div>
+          <div><dt>On the money</dt><dd id="g-hits"></dd></div>
+          <div><dt>Average miss</dt><dd id="g-miss"></dd></div>
+          <div><dt>Streak</dt><dd id="g-streak"></dd></div>
+          <div><dt>Best streak</dt><dd id="g-best"></dd></div>
+        </dl>
+        <p class="small" id="g-rule"></p>
+        <div class="ctl">
+          <button type="button" class="switch" id="g-hint" role="switch" aria-checked="false"><span>Show their swing</span><i aria-hidden="true"></i></button>
+          <p class="small">An easier game: their swing is worked out for you.</p>
+        </div>
+        <div class="ref"><span>Paying the bill against collecting a share</span><b class="mono" id="g-gap"></b></div>
+        <button type="button" class="ghost" id="g-reset">Start over</button>
+      </aside>
+
+      <div class="main">
+        <section aria-labelledby="h-practice">
+          <h2 id="h-practice">Leave them indifferent</h2>
+          <p class="prose">Each hand, you bet the river into one opponent with a range built for a regular-poker bet size. Set the bet that makes calling and folding worth the same to them.</p>
+          <div class="hand" id="g-hand">
+            <div class="hand-top"><b id="g-no"></b><span class="small" id="g-cap"></span></div>
+            <div class="seats" id="g-seats" aria-hidden="true"></div>
+            <p class="status" id="g-status"></p>
+            <div class="pot">
+              <div class="t"><small>Chips in the pot</small><b id="g-chips"></b></div>
+              <span class="op" aria-hidden="true">+</span>
+              <div class="t swing" id="g-swing-t"><small>Their swing</small><b id="g-swing"></b></div>
+              <span class="op" aria-hidden="true">=</span>
+              <div class="t" id="g-seen-t"><small>The pot they see</small><b id="g-seen"></b></div>
+            </div>
+            <p class="prose" id="g-range"></p>
+            <div class="sizing">
+              <div class="ctl-top"><label for="g-bet">Your bet</label><output id="g-bet-out" for="g-bet"></output></div>
+              <input type="range" id="g-bet" min="1" max="300" step="1" value="75">
+              <div class="bet-sub" id="g-bet-sub"></div>
+              <div class="sizing-row">
+                <div class="presets" role="group" aria-label="Adjust the bet">
+                  <button type="button" id="g-down" aria-label="Smaller by 1% of the pot">&minus;</button>
+                  <button type="button" id="g-up" aria-label="Bigger by 1% of the pot">+</button>
+                  <button type="button" id="g-regular">Regular size</button>
+                </div>
+                <button type="button" class="go" id="g-go"></button>
+              </div>
+            </div>
+            <div class="result" id="g-result" hidden>
+              <div class="verdict"><b id="g-verdict"></b><span id="g-off"></span></div>
+              <p class="prose" id="g-why"></p>
+              <div class="plot" id="g-strip"></div>
+              <div class="read" id="g-working"></div>
+              <div><button type="button" class="go" id="g-next">Next hand</button></div>
+            </div>
+            <p class="sr" id="g-say" role="status"></p>
+          </div>
+        </section>
+      </div>
+    </div>
   </main>
 </div>
 
@@ -404,6 +543,49 @@ function riverModel(inp) {
     playsLikeShare: b / (P + swing),       /* this bet as a share of that pot */
     equivalentBet: r * (P + swing)         /* the bet that is the chosen share of that pot */
   };
+}
+
+/* The practice game. You bet a range built for a regular-poker share of the pot; only the caller's swing
+   decides which bet leaves them indifferent. */
+var GRADE = { hit: 0.03, close: 0.08 };   /* on the money within 3% of the indifferent bet, close within 8% */
+function sizingSpot(inp) {
+  var N = inp.players, X = inp.bill, m = inp.needing, P = inp.pot, r = inp.share;
+  var collect = X / (N - 1), gap = X + collect;
+  var left = inp.youNeed ? m - 1 : m;          /* players still without a button if the caller loses this pot */
+  var swing = inp.oppNeeds ? gap / left : 0;    /* the caller's swing; a caller with a button has none */
+  var bluffs = r / (1 + 2 * r);                 /* the share of a regular range at this size that is a bluff */
+  return {
+    collect: collect, gap: gap, left: left, swing: swing, seen: P + swing,
+    regular: r * P, target: r * (P + swing), bluffs: bluffs, per100: 100 * r / (1 + r),
+    callEV: function (bet) { return bluffs * (P + bet + swing) - (1 - bluffs) * bet; }
+  };
+}
+function gradeBet(bet, target) {
+  var miss = bet / target - 1, a = Math.abs(miss);
+  return { miss: miss, band: a <= GRADE.hit ? 'hit' : a <= GRADE.close ? 'close' : miss < 0 ? 'small' : 'big' };
+}
+/* One practice hand for a table. rnd is a 0-to-1 random source, so a test can replay hands. */
+var PRACTICE_SIZES = [[0.33, 2], [0.5, 3], [0.66, 2], [0.75, 4], [1, 3], [1.25, 1], [1.5, 2]];
+function dealSpot(players, bill, rnd) {
+  function pick(pairs) {
+    var total = 0, i;
+    for (i = 0; i < pairs.length; i++) { total += pairs[i][1]; }
+    var t = rnd() * total;
+    for (i = 0; i < pairs.length; i++) { t -= pairs[i][1]; if (t < 0) { return pairs[i][0]; } }
+    return pairs[pairs.length - 1][0];
+  }
+  var needing = Math.min(players, 2 + Math.floor(rnd() * (players - 1)));   /* from two players up to everyone */
+  var safe = players - needing;
+  var kinds = [[[true, true], 24]];                                         /* [you need one, they need one] */
+  if (safe >= 1) { kinds.push([[false, true], 42]); kinds.push([[true, false], 20]); }
+  if (safe >= 2) { kinds.push([[false, false], 14]); }
+  var kind = pick(kinds), share = pick(PRACTICE_SIZES);
+  var tenth = bill / 10, base = Math.pow(10, Math.floor(Math.log(tenth) / Math.LN10 + 1e-9)), f = tenth / base;
+  var unit = Math.max(1, (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * base);   /* pots come in round amounts */
+  var swing = sizingSpot({ players: players, bill: bill, needing: needing, youNeed: kind[0], oppNeeds: kind[1], pot: 0, share: share }).swing;
+  var floor = Math.ceil(swing / 0.9 / unit) * unit;                         /* keep the swing under 90% of the pot */
+  var pot = Math.max(unit, floor, Math.round(bill * (0.6 + rnd() * 3.9) / unit) * unit);
+  return { players: players, bill: bill, needing: needing, youNeed: kind[0], oppNeeds: kind[1], pot: pot, share: share };
 }
 </script>
 
@@ -601,6 +783,7 @@ function riverModel(inp) {
 
     $('badge-bill').textContent = money(state.bill);
     $('game-line').textContent = state.players + ' players' + DOT + (state.players - 1) + ' buttons, one each' + DOT + 'the last player without one pays ' + money(state.bill) + '.';
+    $('g-gap').textContent = money2(m.gap);
     $('bet-out').textContent = state.bet + '% of pot, ' + money(m.bet);
     $('pot-out').textContent = money(m.pot);
     $('fold-out').textContent = state.fold + '%';
@@ -657,8 +840,206 @@ function riverModel(inp) {
     charts(m);
   }
 
+  /* ---------- Practice: set the bet that leaves the caller indifferent ---------- */
+  var game = { no: 0, deal: null, spot: null, done: false, bet: 0, hint: false, hands: 0, hits: 0, missSum: 0, streak: 0, best: 0 };
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* The result on one line: the regular bet, your bet, and the bet that leaves them indifferent with its 3% band. */
+  function drawStrip(host, d) {
+    var W = Math.max(260, Math.round(host.clientWidth || 320)), H = 116, y = 58, l = 12, r = 12;
+    var lo = Math.min(d.regular, d.target, d.bet), hi = Math.max(d.regular, d.target, d.bet);
+    var pad = Math.max((hi - lo) * 0.3, d.target * 0.1);
+    var x0 = Math.max(0, lo - pad), x1 = hi + pad;
+    function sx(v) { return l + (v - x0) / (x1 - x0) * (W - l - r); }
+    function n(v) { return Math.round(v * 10) / 10; }
+    function place(x, text, px) { var half = text.length * px / 2; return { x: clamp(x, half + 2, W - half - 2), half: half }; }
+    function label(cls, at, yy, text) {
+      return '<text class="' + cls + '" x="' + n(at.x) + '" y="' + yy + '" text-anchor="middle">' + text + '</text>';
+    }
+    var same = Math.abs(d.regular - d.target) < 0.5;
+    var youText = 'You ' + money(d.bet), aimText = 'Indifferent ' + money(d.target), regText = same ? 'Regular size, the same' : 'Regular ' + money(d.regular);
+    var youAt = place(sx(d.bet), youText, 8.8), aimAt = place(sx(d.target), aimText, 7.8), regAt = place(sx(d.regular), regText, 7.6);
+    var apart = Math.abs(regAt.x - aimAt.x) > regAt.half + aimAt.half + 12;   /* room for both labels on one row */
+    var b0 = sx(d.target * (1 - GRADE.hit)), b1 = sx(d.target * (1 + GRADE.hit));
+    var o = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Your bet ' + money(d.bet) + ', the indifferent bet ' + money(d.target) + ', the regular bet ' + money(d.regular) + '.">'];
+    o.push('<rect class="band" x="' + n(b0) + '" y="' + (y - 10) + '" width="' + n(b1 - b0) + '" height="20" rx="4"/>');
+    o.push('<line class="axis" x1="' + l + '" y1="' + y + '" x2="' + (W - r) + '" y2="' + y + '"/>');
+    o.push('<line class="tick" x1="' + n(sx(d.regular)) + '" y1="' + (y - 8) + '" x2="' + n(sx(d.regular)) + '" y2="' + (y + 8) + '"/>');
+    o.push('<circle class="ring acc" cx="' + n(sx(d.target)) + '" cy="' + y + '" r="6.5"/>');
+    o.push('<circle class="dot you" cx="' + n(sx(d.bet)) + '" cy="' + y + '" r="4"/>');
+    o.push(label('val', youAt, 30, youText));
+    o.push(label('lab acc', aimAt, 88, aimText));
+    o.push(label('lab reg', regAt, apart ? 88 : 108, regText));
+    o.push('</svg>');
+    host.innerHTML = o.join('');
+  }
+  function strip() {
+    if (game.done) { drawStrip($('g-strip'), { regular: game.spot.regular, target: game.spot.target, bet: game.bet }); }
+  }
+
+  function gameScore() {
+    $('g-hands').textContent = game.hands;
+    $('g-hits').textContent = game.hits;
+    $('g-miss').textContent = game.hands ? pct1(game.missSum / game.hands) : 'no hands yet';
+    $('g-miss').className = game.hands ? '' : 'none';
+    $('g-streak').textContent = game.streak;
+    $('g-best').textContent = game.best;
+  }
+
+  function gameTiles() {
+    var d = game.deal, s = game.spot, swingOpen = game.done || game.hint;
+    $('g-chips').textContent = money(d.pot);
+    $('g-swing').textContent = swingOpen ? money2(s.swing) : '?';
+    $('g-swing-t').className = 't swing' + (swingOpen ? '' : ' ask');
+    $('g-seen').textContent = game.done ? money2(s.seen) : '?';
+    $('g-seen-t').className = 't' + (game.done ? '' : ' ask');
+  }
+
+  function gameReadout() {
+    var d = game.deal, pct = Number($('g-bet').value), base = Math.round(d.share * 100), bet = d.pot * pct / 100;
+    $('g-bet-out').textContent = money(bet);
+    $('g-bet-sub').textContent = pct + '% of the pot' + DOT + (pct === base ? 'the regular size' : (pct / base).toFixed(2) + '× the regular size');
+    $('g-go').textContent = 'Bet ' + money(bet);
+  }
+
+  function gameLock(on) {
+    ['g-bet', 'g-down', 'g-up', 'g-regular', 'g-go'].forEach(function (id) { $(id).disabled = on; });
+  }
+
+  function newHand(keepNumber) {
+    var d = null, last = game.deal, tries = 0;
+    var first = keepNumber ? game.no === 1 : game.no === 0;   /* a session opens on the main case: you have a button, they need one */
+    do {
+      d = dealSpot(state.players, state.bill, Math.random);
+      tries += 1;
+    } while (tries < 40 && ((first && (d.youNeed || !d.oppNeeds)) ||
+      (last && d.pot === last.pot && d.share === last.share && d.needing === last.needing && d.youNeed === last.youNeed && d.oppNeeds === last.oppNeeds)));
+    var s = sizingSpot({ players: d.players, bill: d.bill, needing: d.needing, youNeed: d.youNeed, oppNeeds: d.oppNeeds, pot: d.pot, share: d.share });
+    game.deal = d;
+    game.spot = s;
+    game.done = false;
+    if (!keepNumber) { game.no += 1; }
+
+    var N = d.players, safe = N - d.needing, pct = Math.round(d.share * 100);
+    var you = d.youNeed ? safe : 0, them = d.oppNeeds ? N - 1 : safe - 1, html = '';
+    for (var i = 0; i < N; i++) {
+      html += '<div class="seat' + (i < safe ? ' on' : '') + (i === you || i === them ? ' in' : '') + '"><i></i><small>' + (i === you ? 'You' : i === them ? 'Them' : '') + '</small></div>';
+    }
+    $('g-seats').innerHTML = html;
+    $('g-no').textContent = 'Hand ' + game.no;
+    $('g-cap').textContent = N + ' players' + DOT + (safe ? safe + ' safe' : 'nobody safe yet') + DOT + d.needing + ' need one';
+    $('g-status').innerHTML = '<span><i' + (d.youNeed ? '' : ' class="on"') + '></i>You ' + (d.youNeed ? 'still need a button' : 'have a button') + '</span> ' +
+      '<span><i' + (d.oppNeeds ? '' : ' class="on"') + '></i>They ' + (d.oppNeeds ? 'still need a button' : 'have a button') + '</span>';
+    $('g-range').innerHTML = 'Your range is built for a <b>' + pct + '% pot</b> bet, <b>' + money(s.regular) + '</b> here: <b>' + Math.round(s.per100) + ' bluffs for every 100 value bets</b>.';
+    $('g-bet').value = pct;
+    $('g-result').hidden = true;
+    $('g-say').textContent = '';
+    gameLock(false);
+    gameTiles();
+    gameReadout();
+  }
+
+  function answer() {
+    if (game.done) { return; }
+    var d = game.deal, s = game.spot, pct = Math.round(d.share * 100);
+    var bet = d.pot * Number($('g-bet').value) / 100, g = gradeBet(bet, s.target), ev = s.callEV(bet);
+    game.done = true;
+    game.bet = bet;
+    game.hands += 1;
+    game.missSum += Math.abs(g.miss);
+    if (g.band === 'hit') { game.hits += 1; game.streak += 1; game.best = Math.max(game.best, game.streak); } else { game.streak = 0; }
+
+    var verdict = { hit: 'On the money', close: 'Close', small: 'Too small', big: 'Too big' }[g.band];
+    var off = Math.abs(g.miss) < 0.0005 ? 'exact' : pct1(Math.abs(g.miss)) + (g.miss < 0 ? ' under' : ' over');
+    var why;
+    if (g.band === 'hit') {
+      why = 'At ' + money(bet) + ', a call is worth ' + signed(ev) + ' to them. Calling and folding come to ' + (Math.abs(ev) < 0.5 ? 'the same.' : 'almost the same.');
+    } else if (g.miss < 0) {
+      why = 'At ' + money(bet) + ', every call makes them ' + money(ev) + '. They should call every time, and each of your bluffs loses the bet.';
+    } else {
+      why = 'At ' + money(bet) + ', every call loses them ' + money(ev) + '. They should fold every time, and your value bets are never paid.';
+    }
+    var lines = [];
+    if (!d.oppNeeds) {
+      lines.push('<b>Their swing</b> is $0: they already have a button.');
+      lines.push('<b>The pot they see</b> is the ' + money(d.pot) + ' of chips, so the regular size is right: ' + pct + '% of ' + money(d.pot) + ' = ' + money(s.target));
+      if (d.youNeed) { lines.push('Your own swing changes how often they should call you. It does not change the bet that leaves them indifferent.'); }
+    } else {
+      lines.push('<b>Paying against collecting</b> = ' + money(d.bill) + ' + ' + money2(s.collect) + ' = ' + money2(s.gap));
+      if (!d.youNeed) {
+        lines.push('<b>Their swing</b>: ' + d.needing + ' players still need a button, so ' + money2(s.gap) + ' ÷ ' + d.needing + ' = ' + money2(s.swing));
+      } else if (s.left === 1) {
+        lines.push('<b>Their swing</b>: you both need a button. If you win it, they are the last player without one, so their swing is the whole ' + money2(s.swing));
+      } else {
+        lines.push('<b>Their swing</b>: you both need a button. If you win it, they are one of ' + s.left + ' still without one, so ' + money2(s.gap) + ' ÷ ' + s.left + ' = ' + money2(s.swing));
+      }
+      lines.push('<b>The pot they see</b> = ' + money(d.pot) + ' + ' + money2(s.swing) + ' = ' + money2(s.seen));
+      lines.push('<b>The indifferent bet</b> = ' + pct + '% of ' + money2(s.seen) + ' = ' + money(s.target));
+    }
+
+    $('g-verdict').textContent = verdict;
+    $('g-verdict').className = g.band === 'hit' ? 'hit' : '';
+    $('g-off').textContent = off;
+    $('g-why').textContent = why;
+    $('g-working').innerHTML = '<p>' + lines.join('</p><p>') + '</p>';
+    $('g-say').textContent = verdict + ', ' + off + '. ' + why;
+    gameLock(true);
+    gameTiles();
+    gameScore();
+    $('g-result').hidden = false;
+    strip();
+    $('g-next').focus({ preventScroll: true });
+    $('g-result').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  }
+
+  $('g-bet').addEventListener('input', gameReadout);
+  $('g-bet').addEventListener('keydown', function (e) { if (e.key === 'Enter') { answer(); } });
+  $('g-down').addEventListener('click', function () { $('g-bet').value = Number($('g-bet').value) - 1; gameReadout(); });
+  $('g-up').addEventListener('click', function () { $('g-bet').value = Number($('g-bet').value) + 1; gameReadout(); });
+  $('g-regular').addEventListener('click', function () { $('g-bet').value = Math.round(game.deal.share * 100); gameReadout(); });
+  $('g-go').addEventListener('click', answer);
+  $('g-next').addEventListener('click', function () {
+    newHand(false);
+    $('g-bet').focus({ preventScroll: true });
+    $('g-hand').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  });
+  $('g-hint').addEventListener('click', function () {
+    game.hint = !game.hint;
+    $('g-hint').setAttribute('aria-checked', String(game.hint));
+    gameTiles();
+  });
+  $('g-reset').addEventListener('click', function () {
+    game.no = 0; game.hands = 0; game.hits = 0; game.missSum = 0; game.streak = 0; game.best = 0;
+    gameScore();
+    newHand(false);
+  });
+
+  /* ---------- Tabs ---------- */
+  var VIEWS = ['explore', 'practice'];
+  function show(name, focusTab) {
+    VIEWS.forEach(function (v) {
+      var on = v === name, tab = $('tab-' + v);
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+      $('view-' + v).hidden = !on;
+      if (on && focusTab) { tab.focus(); }
+    });
+    try { history.replaceState(null, '', name === 'practice' ? '#practice' : location.pathname + location.search); } catch (e) { /* the address cannot change inside some frames */ }
+    redraw();
+  }
+  VIEWS.forEach(function (v) { $('tab-' + v).addEventListener('click', function () { show(v, false); }); });
+  $('tabs').addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') { return; }
+    show($('tab-explore').getAttribute('aria-selected') === 'true' ? 'practice' : 'explore', true);
+    e.preventDefault();
+  });
+
   ['bet', 'pot', 'fold', 'bluff', 'players', 'bill'].forEach(function (id) {
     $(id).addEventListener('input', render);
+  });
+  ['players', 'bill'].forEach(function (id) {
+    /* A new table: the hand on the table is dealt again, unless it has already been played. */
+    $(id).addEventListener('input', function () { if (!game.done) { newHand(true); } });
   });
   document.addEventListener('click', function (e) {
     var t = e.target;
@@ -676,16 +1057,21 @@ function riverModel(inp) {
   function redraw() {
     if (pending || !model) { return; }
     pending = true;
-    requestAnimationFrame(function () { pending = false; charts(model); });
+    requestAnimationFrame(function () { pending = false; charts(model); strip(); });
   }
   if (typeof ResizeObserver === 'function') {
     var ro = new ResizeObserver(redraw);
-    ['chart-fold', 'chart-equity', 'chart-bluff', 'chart-call'].forEach(function (id) { ro.observe($(id)); });
+    ['chart-fold', 'chart-equity', 'chart-bluff', 'chart-call', 'g-strip'].forEach(function (id) { ro.observe($(id)); });
   } else {
     window.addEventListener('resize', redraw);
   }
   if (document.fonts && document.fonts.ready) { document.fonts.ready.then(redraw); }
+
+  $('g-rule').textContent = 'On the money is within ' + pct0(GRADE.hit) + ' of the indifferent bet. Close is within ' + pct0(GRADE.close) + '.';
   render();
+  gameScore();
+  newHand(false);
+  if (location.hash === '#practice') { show('practice', false); }
 })();
 </script>
 </body>
