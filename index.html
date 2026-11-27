@@ -4,155 +4,194 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="description" content="How a river bet's bluffing and calling numbers change when one player still needs a button.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e1116">
+<meta name="description" content="River bets in the squid game: what a bet of the same size does to bluffing and calling when one player still needs a button.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Squid Game Bet Toy">
+<meta property="og:description" content="River bets in the squid game: what a bet of the same size does to bluffing and calling when one player still needs a button.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e1116'/%3E%3Crect x='7' y='7' width='18' height='18' rx='5' fill='%2334d399'/%3E%3C/svg%3E">
 <style>
 /* Defaults the page expects from its host. */
-:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 body { margin: 0; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
-<title>Button Game Bet Size Toy</title>
+<title>Squid Game Bet Toy</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-/* Layout: a control rail beside one reading column. Grey is regular poker, red is the player without a button. */
+/* Layout: the Squid reference-card look. A header with the game badge, a control rail, one column of panels.
+   Grey is regular poker; emerald, the classic game's colour, is the player without a button. One dark theme by choice. */
 :root {
-  --paper: #fafaf7;
-  --ink: #1a1a1a;
-  --muted: #6b665d;
-  --rule: #d8d4cc;
-  --faint: #efece4;
-  --chip: #bdb7aa;
-  --accent: #b3261e;
-  --field: #ffffff;
-  --serif: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --mono: "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #181715;
-    --ink: #ece8df;
-    --muted: #a9a396;
-    --rule: #3d3a34;
-    --faint: #282621;
-    --chip: #6f6a5f;
-    --accent: #ee7d72;
-    --field: #211f1b;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --paper: #181715;
-  --ink: #ece8df;
-  --muted: #a9a396;
-  --rule: #3d3a34;
-  --faint: #282621;
-  --chip: #6f6a5f;
-  --accent: #ee7d72;
-  --field: #211f1b;
+  --bg: #0e1116;
+  --panel: #151a21;
+  --panel-2: #1f2630;
+  --ink: #e9edf2;
+  --ink-2: #b3bcc7;
+  --mute: #78859a;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.24);
+  --regular: #97a3b6;
+  --value: #34d399;
+  --on-value: #04241a;
+  --display: "Clash Display", "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --sans: "General Sans", "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 16px; line-height: 1.5; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 .page {
-  max-width: 1140px; margin: 0 auto;
+  max-width: 1180px; margin: 0 auto;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 28px 56px;
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px 44px;
+  padding-block: 30px 60px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 40px;
 }
-.head { max-width: 46rem; display: grid; gap: 10px; }
-h1 { font-size: clamp(1.7rem, 4.5vw, 2.25rem); line-height: 1.15; margin: 0; text-wrap: balance; }
-h2 { font-size: 1.3rem; line-height: 1.25; margin: 0; text-wrap: balance; }
-h3 { font-size: 1.0625rem; line-height: 1.3; margin: 0; }
-p { margin: 0; }
-.lede { font-size: 1.125rem; }
-.main { display: grid; gap: 46px; min-width: 0; }
-.main > section { display: grid; gap: 16px; min-width: 0; }
-.prose { max-width: 42rem; }
-.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.small { font-size: 0.875rem; color: var(--muted); }
+h1, h2, h3, p, figure, dl, dd { margin: 0; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.small { font-size: 0.875rem; color: var(--mute); }
+.prose { max-width: 44rem; color: var(--ink-2); }
+.prose strong, .prose b { color: var(--ink); font-weight: 600; }
 
-.rail { display: grid; gap: 24px; align-content: start; min-width: 0; }
-.ctl { display: grid; gap: 8px; min-width: 0; }
+.head { display: grid; gap: 14px; min-width: 0; }
+.head-top { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
+h1 { font-family: var(--display); font-weight: 600; font-size: clamp(1.9rem, 5.2vw, 2.7rem); line-height: 1.05; word-spacing: 0.08em; text-wrap: balance; }
+h1 span, h1 em { white-space: nowrap; }
+h1 em { font-style: normal; color: var(--value); }
+.badge {
+  display: inline-flex; align-items: baseline; gap: 9px; padding: 8px 16px 8px 12px; border-radius: 10px;
+  background: var(--value); color: var(--on-value); font-family: var(--display); font-weight: 700; font-size: 1.3rem; line-height: 1; white-space: nowrap;
+}
+.badge b { font-family: var(--mono); font-size: 1.6rem; font-weight: 700; }
+.sub { max-width: 54rem; font-size: 1.0625rem; color: var(--ink-2); }
+.sub strong { color: var(--ink); font-weight: 600; }
+
+.rail { display: grid; gap: 22px; align-content: start; align-self: start; min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.ctl { display: grid; gap: 9px; min-width: 0; }
 .ctl-top { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
-.ctl label, .ctl .lab { font-weight: 700; }
-.ctl output { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-input[type="range"] { width: 100%; margin: 0; height: 28px; accent-color: var(--ink); }
+.ctl label, .ctl .lab { font-weight: 600; }
+.ctl output { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 700; }
+input[type="range"] { width: 100%; margin: 0; height: 28px; accent-color: var(--value); }
 .presets { display: flex; flex-wrap: wrap; gap: 6px; }
 .presets button {
-  font: inherit; font-size: 0.9375rem; line-height: 1.2; padding: 6px 10px; min-width: 40px;
-  border: 1px solid var(--rule); border-radius: 999px; background: var(--field); color: var(--ink); cursor: pointer;
+  font: inherit; font-size: 0.9375rem; font-weight: 500; line-height: 1.2; padding: 7px 10px; min-width: 42px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); color: var(--ink); cursor: pointer;
 }
-.presets button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.presets button[aria-pressed="true"] { background: var(--value); border-color: transparent; color: var(--on-value); font-weight: 600; }
+.pips { display: flex; align-items: flex-start; gap: 6px; }
+.pip { flex: 1 1 0; min-width: 0; max-width: 30px; aspect-ratio: 1 / 1; padding: 0; border-radius: 25%; border: 1.5px solid var(--line-strong); background: transparent; cursor: pointer; }
+.pip.on { background: var(--value); border-color: transparent; }
+.pip-cap { font-size: 0.9375rem; color: var(--ink-2); }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.game { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; font-size: 0.9375rem; }
+.game { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; font-size: 0.9375rem; color: var(--ink-2); }
 .game input {
-  font-family: var(--mono); font-size: 0.9375rem; width: 6.5rem; padding: 5px 8px; text-align: right;
-  border: 1px solid var(--rule); border-radius: 4px; background: var(--field); color: var(--ink);
+  font-family: var(--mono); font-size: 0.9375rem; font-weight: 500; width: 6.5rem; padding: 6px 8px; text-align: right;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink);
 }
-.key { display: grid; gap: 4px; font-size: 0.9375rem; color: var(--muted); }
-.key span::before { content: ""; display: inline-block; width: 18px; height: 3px; margin-right: 8px; vertical-align: middle; background: var(--muted); }
-.key .k-acc { color: var(--accent); }
-.key .k-acc::before { background: var(--accent); }
+.key { display: grid; gap: 4px; font-size: 0.9375rem; color: var(--regular); padding-top: 14px; border-top: 1px solid var(--line); }
+.key span::before { content: ""; display: inline-block; width: 18px; height: 3px; border-radius: 2px; margin-right: 8px; vertical-align: middle; background: var(--regular); }
+.key .k-acc { color: var(--value); }
+.key .k-acc::before { background: var(--value); }
 
-.pots { display: grid; gap: 16px; max-width: 46rem; }
-.pot-row { display: grid; gap: 6px; }
-.pot-line { display: flex; justify-content: space-between; align-items: baseline; gap: 2px 14px; flex-wrap: wrap; }
-.pot-line .who { font-weight: 700; }
-.bar { display: flex; height: 22px; }
-.seg-chips { background: var(--chip); }
-.seg-swing { background: var(--accent); }
-.plus { color: var(--accent); font-weight: 700; }
+.main { display: grid; gap: 48px; min-width: 0; }
+.main > section { display: grid; gap: 16px; min-width: 0; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.5rem; line-height: 1.15; letter-spacing: 0.01em; word-spacing: 0.1em; text-wrap: balance; }
+h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-height: 1.3; }
 
-.panels { display: grid; gap: 30px 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
-.panel { display: grid; gap: 2px; align-content: start; min-width: 0; }
-.rows { margin: 8px 0 0; display: grid; }
-.row { display: grid; gap: 1px; padding: 9px 0; border-bottom: 1px solid var(--faint); }
-.row dt { color: var(--muted); font-size: 0.9375rem; }
-.row dd { margin: 0; font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.row dd b { color: var(--accent); font-size: 1.0625rem; }
-.row dd .rel { color: var(--accent); }
-.row dd .same { font-family: var(--serif); font-size: 0.9375rem; color: var(--muted); }
-.rows .sub { padding: 16px 0 2px; font-weight: 700; font-size: 0.9375rem; }
+.pot { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; }
+.t { flex: 1 1 150px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.t small { display: block; font-size: 0.84rem; line-height: 1.25; color: var(--mute); }
+.t b { display: block; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.55rem; line-height: 1; font-weight: 700; }
+.t.swing { border-color: var(--value); }
+.t.swing b { color: var(--value); }
+.op { align-self: center; font-size: 1.4rem; font-weight: 600; color: var(--mute); }
+.bars { display: grid; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); gap: 4px 12px; align-items: center; font-size: 0.9375rem; color: var(--ink-2); }
+.bar { display: flex; height: 14px; }
+.bar span { display: block; height: 100%; }
+.seg-chips { background: var(--regular); border-radius: 4px 0 0 4px; }
+.seg-chips.only { border-radius: 4px; }
+.seg-swing { background: var(--value); border-radius: 0 4px 4px 0; }
 
-.tbl-wrap { overflow-x: auto; max-width: 42rem; }
+.panels { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 372px), 1fr)); }
+.panel { display: grid; gap: 4px; align-content: start; min-width: 0; padding: 16px 18px 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.who { display: flex; align-items: center; gap: 9px; }
+.who h3 { font-size: 1rem; }
+.glyph { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.glyph i { display: block; width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid var(--line-strong); }
+.glyph i.on { background: var(--value); border-color: transparent; }
+.glyph em { font-style: normal; color: var(--mute); font-size: 0.8rem; line-height: 1; }
+.rows { margin-top: 10px; display: grid; }
+.row { display: grid; gap: 3px; padding: 11px 0; border-top: 1px solid var(--line); }
+.row dt { color: var(--ink-2); font-size: 0.9375rem; }
+.row dd { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.row dd b { font-size: 1.3rem; font-weight: 700; color: var(--value); }
+.row dd b.flat { color: var(--ink); }
+.row dd .was, .row dd .rel { font-size: 0.9375rem; font-weight: 500; }
+.row dd .was { color: var(--mute); }
+.row dd .rel { color: var(--value); }
+.row dd .same { font-family: var(--sans); font-size: 0.875rem; color: var(--mute); }
+.rows .rows-head { padding: 16px 0 8px; font-weight: 600; font-size: 0.9375rem; color: var(--ink); border-top: 1px solid var(--line); }
+@media (max-width: 620px) {
+  .pot { flex-direction: column; gap: 6px; }
+  .op { display: none; }
+  .t { flex: none; flex-direction: row; align-items: baseline; gap: 12px; }
+  .t b { white-space: nowrap; }
+  .bar-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+.tbl-wrap { overflow-x: auto; max-width: 44rem; }
 .equiv { border-collapse: collapse; width: 100%; }
-.equiv th, .equiv td { text-align: right; padding: 9px 0 9px 18px; border-bottom: 1px solid var(--faint); vertical-align: bottom; }
+.equiv th, .equiv td { text-align: right; padding: 12px 0 12px 18px; border-top: 1px solid var(--line); vertical-align: bottom; }
+.equiv thead th { border-top: 0; padding-top: 0; color: var(--mute); font-weight: 500; font-size: 0.84rem; line-height: 1.25; }
 .equiv th:first-child { text-align: left; padding-left: 0; }
-.equiv thead th { color: var(--muted); font-weight: 400; font-size: 0.9375rem; }
-.equiv tbody th { font-weight: 700; }
-.equiv td { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.equiv .hit { color: var(--accent); font-weight: 700; }
+.equiv tbody th { font-weight: 600; color: var(--ink); }
+.equiv td { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.3rem; font-weight: 700; }
+.equiv .hit { color: var(--value); }
 
 .charts { display: grid; gap: 34px 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
-.fig { display: grid; gap: 8px; margin: 0; min-width: 0; align-content: start; }
+.fig { display: grid; gap: 8px; min-width: 0; align-content: start; }
 .fig figcaption { display: grid; gap: 2px; }
 .plot { min-width: 0; }
 .plot svg { display: block; width: 100%; height: auto; }
-.plot .axis { stroke: var(--muted); stroke-width: 1; fill: none; }
-.plot .zero { stroke: var(--rule); stroke-width: 1; fill: none; }
-.plot .hair { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
-.plot .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.plot .ln.reg { stroke: var(--muted); }
-.plot .ln.acc { stroke: var(--accent); }
-.plot .dot.reg { fill: var(--muted); }
-.plot .dot.acc { fill: var(--accent); }
-.plot .ring { fill: var(--paper); stroke-width: 1.5; }
-.plot .ring.reg { stroke: var(--muted); }
-.plot .ring.acc { stroke: var(--accent); }
-.plot text { font-family: var(--mono); font-size: 12px; fill: var(--muted); }
-.plot text.xt { font-family: var(--serif); font-size: 13px; }
-.plot text.at { fill: var(--ink); }
-.plot text.lab, .plot text.val { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
-.plot text.lab { font-family: var(--serif); font-size: 14px; }
-.plot text.lab.acc { fill: var(--accent); font-weight: 700; }
-.plot text.val { font-size: 14px; fill: var(--ink); }
-.plot text.val.acc { font-size: 16px; font-weight: 700; fill: var(--accent); }
+.plot .axis { stroke: var(--mute); stroke-width: 1; fill: none; }
+.plot .zero { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+.plot .hair { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.plot .ln { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+.plot .ln.reg { stroke: var(--regular); }
+.plot .ln.acc { stroke: var(--value); }
+.plot .dot.reg { fill: var(--regular); }
+.plot .dot.acc { fill: var(--value); }
+.plot .ring { fill: var(--bg); stroke-width: 1.75; }
+.plot .ring.reg { stroke: var(--regular); }
+.plot .ring.acc { stroke: var(--value); }
+.plot text { font-family: var(--mono); font-size: 12px; font-weight: 500; fill: var(--mute); }
+.plot text.xt { font-family: var(--sans); font-size: 13px; fill: var(--mute); }
+.plot text.at { fill: var(--ink); font-weight: 700; }
+.plot text.lab, .plot text.val { paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.plot text.lab { font-family: var(--sans); font-size: 14px; font-weight: 500; fill: var(--regular); }
+.plot text.lab.acc { fill: var(--value); font-weight: 600; }
+.plot text.val { font-size: 14px; font-weight: 700; fill: var(--ink); }
+.plot text.val.acc { font-size: 16px; fill: var(--value); }
 .try-block { display: grid; gap: 12px; min-width: 0; align-content: start; }
-.notes { margin: 0; padding-left: 1.2rem; display: grid; gap: 6px; max-width: 42rem; }
+.try-block .ctl { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 
-@media (min-width: 980px) {
-  .page { grid-template-columns: 290px minmax(0, 1fr); }
+.notes { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; max-width: 44rem; color: var(--ink-2); }
+.notes li { position: relative; padding-left: 22px; }
+.notes li::before { content: ""; position: absolute; left: 4px; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: var(--mute); }
+.read { display: grid; gap: 6px; max-width: 44rem; padding: 14px 16px; border-radius: 12px; background: var(--panel); color: var(--ink-2); font-size: 0.9375rem; }
+.read b { color: var(--ink); font-weight: 600; }
+
+@media (min-width: 1000px) {
+  .page { grid-template-columns: 300px minmax(0, 1fr); }
   .head { grid-column: 1 / -1; }
   .rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 18px); }
 }
@@ -161,8 +200,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outli
 <body>
 <div class="page">
   <header class="head">
-    <h1>The same bet, a different prize</h1>
-    <p class="lede">In the button game, winning a pot can also win you a button. So the same river pot is worth more to the player who still needs one. Move the bet and see what that does to bluffing and calling, against regular poker.</p>
+    <div class="head-top">
+      <h1><span>Squid Game</span> <span>Bet Toy</span> <em>&middot; classic</em></h1>
+      <div class="badge"><b id="badge-bill"></b> bill</div>
+    </div>
+    <p class="sub"><strong id="game-line"></strong> In the squid game, winning a pot can also win you a button, so the same river pot is worth more to the player who still needs one. Move the bet and see what that does to bluffing and calling, against regular poker.</p>
   </header>
 
   <aside class="rail" aria-label="The spot">
@@ -182,13 +224,14 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outli
       <input type="range" id="pot" min="100" max="3000" step="50" value="600">
     </div>
     <div class="ctl">
-      <div class="lab" id="need-lab">Players who still need a button</div>
-      <div class="presets" id="need-group" role="group" aria-labelledby="need-lab"></div>
+      <div class="lab" id="pips-lab">Who has a button</div>
+      <div class="pips" id="pips" role="group" aria-labelledby="pips-lab"></div>
+      <div class="pip-cap" id="pip-cap"></div>
     </div>
     <div class="game">
       <label for="players">Players at the table</label>
       <input type="number" id="players" min="3" max="10" step="1" value="8" inputmode="numeric">
-      <label for="bill">Bill for the last player, $</label>
+      <label for="bill">The bill, $</label>
       <input type="number" id="bill" min="1" step="10" value="450" inputmode="numeric">
     </div>
     <div class="key">
@@ -200,15 +243,16 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outli
   <main class="main">
     <section aria-labelledby="h-pots">
       <h2 id="h-pots">What each player is playing for</h2>
-      <div class="pots">
-        <div class="pot-row">
-          <div class="pot-line"><span class="who">Player without a button</span><span class="num" id="pot-need"></span></div>
-          <div class="bar" aria-hidden="true"><span class="seg-chips" id="seg-need-chips"></span><span class="seg-swing" id="seg-need-swing"></span></div>
-        </div>
-        <div class="pot-row">
-          <div class="pot-line"><span class="who">Player with a button</span><span class="num" id="pot-safe"></span></div>
-          <div class="bar" aria-hidden="true"><span class="seg-chips" id="seg-safe-chips"></span></div>
-        </div>
+      <div class="pot">
+        <div class="t"><small>Chips in the pot</small><b id="t-chips"></b></div>
+        <span class="op" aria-hidden="true">+</span>
+        <div class="t swing"><small>The swing, for the player without a button</small><b id="t-swing"></b></div>
+        <span class="op" aria-hidden="true">=</span>
+        <div class="t"><small>The pot that player sees</small><b id="t-seen"></b></div>
+      </div>
+      <div class="bars" aria-hidden="true">
+        <div class="bar-row"><span>Without a button</span><div class="bar"><span class="seg-chips" id="seg-need-chips"></span><span class="seg-swing" id="seg-need-swing"></span></div></div>
+        <div class="bar-row"><span>With a button</span><div class="bar"><span class="seg-chips only" id="seg-safe-chips"></span></div></div>
       </div>
       <p class="prose" id="swing-text"></p>
     </section>
@@ -217,28 +261,28 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outli
       <h2 id="h-sit">The same bet in two situations</h2>
       <div class="panels">
         <div class="panel">
-          <h3>The player without a button bets</h3>
+          <div class="who"><span class="glyph" aria-hidden="true"><i></i><em>into</em><i class="on"></i></span><h3>The player without a button bets</h3></div>
           <p class="small">The caller has a button.</p>
           <dl class="rows">
             <div class="row"><dt>Folds a bluff needs to break even</dt><dd id="a-fold"></dd></div>
             <div class="row"><dt>Calls needed, so a bluff only breaks even</dt><dd id="a-call"></dd></div>
             <div class="row"><dt>Equity a call needs to break even</dt><dd id="a-eq"></dd></div>
             <div class="row"><dt>Bluffs per 100 value bets that leave the caller indifferent</dt><dd id="a-per"></dd></div>
-            <div class="sub">In dollars</div>
+            <div class="rows-head">In dollars</div>
             <div class="row"><dt>A bluff, if the caller folds the regular-poker amount</dt><dd id="a-bluff"></dd></div>
             <div class="row"><dt>A call, if the bettor bluffs the regular-poker amount</dt><dd id="a-callev"></dd></div>
             <div class="row"><dt>Betting the best hand, if the caller defends correctly</dt><dd id="a-value"></dd></div>
           </dl>
         </div>
         <div class="panel">
-          <h3>The player with a button bets</h3>
+          <div class="who"><span class="glyph" aria-hidden="true"><i class="on"></i><em>into</em><i></i></span><h3>The player with a button bets</h3></div>
           <p class="small">The caller has no button.</p>
           <dl class="rows">
             <div class="row"><dt>Folds a bluff needs to break even</dt><dd id="b-fold"></dd></div>
             <div class="row"><dt>Calls needed, so a bluff only breaks even</dt><dd id="b-call"></dd></div>
             <div class="row"><dt>Equity a call needs to break even</dt><dd id="b-eq"></dd></div>
             <div class="row"><dt>Bluffs per 100 value bets that leave the caller indifferent</dt><dd id="b-per"></dd></div>
-            <div class="sub">In dollars</div>
+            <div class="rows-head">In dollars</div>
             <div class="row"><dt>A bluff, if the caller folds the regular-poker amount</dt><dd id="b-bluff"></dd></div>
             <div class="row"><dt>A call, if the bettor bluffs the regular-poker amount</dt><dd id="b-callev"></dd></div>
             <div class="row"><dt>Betting the best hand, if the caller defends correctly</dt><dd id="b-value"></dd></div>
@@ -288,7 +332,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outli
             <div class="ctl-top"><label for="fold">The caller folds this often</label><output id="fold-out" for="fold"></output></div>
             <input type="range" id="fold" min="0" max="100" step="1" value="50">
           </div>
-          <p id="fold-text"></p>
+          <p class="prose" id="fold-text"></p>
           <figure class="fig">
             <figcaption><h3>$EV of the bet as a bluff</h3><span class="small">Rings mark where a bluff breaks even.</span></figcaption>
             <div class="plot" id="chart-bluff"></div>
@@ -299,7 +343,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outli
             <div class="ctl-top"><label for="bluff">The bet is a bluff this often</label><output id="bluff-out" for="bluff"></output></div>
             <input type="range" id="bluff" min="0" max="60" step="1" value="35">
           </div>
-          <p id="bluff-text"></p>
+          <p class="prose" id="bluff-text"></p>
           <figure class="fig">
             <figcaption><h3>$EV of calling the bet</h3><span class="small">Rings mark where a call breaks even.</span></figcaption>
             <div class="plot" id="chart-call"></div>
@@ -316,8 +360,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outli
         <li>Whoever wins the pot takes a button if they need one. A player who already has one gains nothing extra.</li>
         <li>Every player is equally likely to win each later pot.</li>
         <li>Raises, split pots and pots with more than two players are left out. Full ranges of real hands will shift by less tidy amounts.</li>
-        <li>Folds a bluff needs = bet / (pot + bettor's swing + bet). Equity a call needs = bet / (pot + 2 &times; bet + caller's swing).</li>
       </ul>
+      <div class="read">
+        <p><b>Folds a bluff needs</b> = bet / (pot + bettor's swing + bet)</p>
+        <p><b>Equity a call needs</b> = bet / (pot + 2 &times; bet + caller's swing)</p>
+        <p><b>Equivalent bet</b> = chosen share &times; (pot + swing)</p>
+      </div>
     </section>
   </main>
 </div>
@@ -362,7 +410,7 @@ function riverModel(inp) {
 <script>
 (function () {
   'use strict';
-  var MINUS = '−', ARROW = '→';
+  var MINUS = '−', ARROW = '→', DOT = ' · ';
   function $(id) { return document.getElementById(id); }
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
   function group(n) { return String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -377,19 +425,20 @@ function riverModel(inp) {
     return (d > 0 ? '+' : MINUS) + body + '%';
   }
   function change(baseText, nextText, changed, relText) {
-    if (!changed) { return '<span>' + baseText + '</span> <span class="same">no change</span>'; }
-    return '<span>' + baseText + '</span> ' + ARROW + ' <b>' + nextText + '</b>' + (relText ? ' <span class="rel">(' + relText + ')</span>' : '');
+    if (!changed) { return '<b class="flat">' + baseText + '</b> <span class="same">no change</span>'; }
+    return '<span class="was">' + baseText + ' ' + ARROW + '</span> <b>' + nextText + '</b>' + (relText ? ' <span class="rel">(' + relText + ')</span>' : '');
   }
 
   var state = { players: 8, bill: 450, needing: 4, pot: 600, bet: 75, fold: 50, bluff: 35 };
   var builtFor = 0;
 
-  function buildNeedButtons() {
-    var host = $('need-group'), html = '';
-    for (var k = 2; k <= state.players - 1; k++) {
-      html += '<button type="button" id="need-' + k + '" data-need="' + k + '">' + k + '</button>';
+  /* One square per player, as on the reference cards: filled is safe, outlined still needs a button. */
+  function buildPips() {
+    var html = '';
+    for (var k = 1; k <= state.players; k++) {
+      html += '<button type="button" class="pip" id="pip-' + k + '" data-safe="' + k + '"></button>';
     }
-    host.innerHTML = html;
+    $('pips').innerHTML = html;
     builtFor = state.players;
   }
 
@@ -403,11 +452,11 @@ function riverModel(inp) {
     state.bluff = Number($('bluff').value);
   }
 
-  /* One line chart: grey regular line, red line for the player without a button, a marker at the chosen x. */
+  /* One line chart: grey regular line, emerald line for the player without a button, a marker at the chosen x. */
   function drawChart(host, spec) {
     var W = Math.max(260, Math.round(host.clientWidth || 320));
     var H = 250;
-    var mg = { l: 58, r: 14, t: 26, b: 48 };
+    var mg = { l: 60, r: 14, t: 26, b: 48 };
     var x0 = spec.x[0], x1 = spec.x[1], y0 = spec.y[0], y1 = spec.y[1];
     var pw = W - mg.l - mg.r, ph = H - mg.t - mg.b;
     function sx(v) { return mg.l + (v - x0) / (x1 - x0) * pw; }
@@ -545,10 +594,13 @@ function riverModel(inp) {
   var model = null;
   function render() {
     read();
-    if (builtFor !== state.players) { buildNeedButtons(); }
+    if (builtFor !== state.players) { buildPips(); }
     var m = riverModel({ players: state.players, bill: state.bill, needing: state.needing, pot: state.pot, betShare: state.bet / 100 });
     model = m;
+    var safe = state.players - state.needing;
 
+    $('badge-bill').textContent = money(state.bill);
+    $('game-line').textContent = state.players + ' players' + DOT + (state.players - 1) + ' buttons, one each' + DOT + 'the last player without one pays ' + money(state.bill) + '.';
     $('bet-out').textContent = state.bet + '% of pot, ' + money(m.bet);
     $('pot-out').textContent = money(m.pot);
     $('fold-out').textContent = state.fold + '%';
@@ -556,25 +608,29 @@ function riverModel(inp) {
     Array.prototype.forEach.call(document.querySelectorAll('[data-bet]'), function (el) {
       el.setAttribute('aria-pressed', String(Number(el.getAttribute('data-bet')) === state.bet));
     });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-need]'), function (el) {
-      el.setAttribute('aria-pressed', String(Number(el.getAttribute('data-need')) === state.needing));
+    Array.prototype.forEach.call(document.querySelectorAll('.pip'), function (el) {
+      var k = Number(el.getAttribute('data-safe')), on = k <= safe;
+      el.className = on ? 'pip on' : 'pip';
+      el.setAttribute('aria-pressed', String(on));
+      el.setAttribute('aria-label', 'Player ' + k + (on ? ' has a button' : ' still needs a button'));
     });
+    $('pip-cap').textContent = safe + ' safe' + DOT + state.needing + ' need one';
 
     var total = m.pot + m.swing;
+    $('t-chips').textContent = money(m.pot);
+    $('t-swing').textContent = money2(m.swing);
+    $('t-seen').textContent = money2(total);
     $('seg-need-chips').style.width = (m.pot / total * 100) + '%';
     $('seg-need-swing').style.width = (m.swing / total * 100) + '%';
     $('seg-safe-chips').style.width = (m.pot / total * 100) + '%';
-    $('pot-need').innerHTML = money(m.pot) + ' chips <span class="plus">+ ' + money2(m.swing) + ' swing</span> = ' + money2(total);
-    $('pot-safe').textContent = money(m.pot) + ' chips, nothing extra';
     $('swing-text').textContent = 'With ' + state.needing + ' of ' + state.players + ' players still needing a button, each of them has a 1 in ' + state.needing +
       ' chance of being the one who pays the ' + money(state.bill) + ' bill. Winning this pot removes that chance, which is worth ' + money2(m.swing) +
-      '. A player who already has a button collects the same share whoever wins, so their pot is only the chips.';
+      '. A player who already has a button collects the same share whoever wins, so their pot is only the ' + money(m.pot) + ' of chips.';
 
     panel('a', m.regular, m.noButtonBets);
     panel('b', m.regular, m.buttonBets);
 
-    var seen = m.pot + m.swing;
-    $('equiv-like').textContent = 'A bet is a share of the pot, and the player without a button sees a pot of ' + money(seen) + ', not ' + money(m.pot) +
+    $('equiv-like').textContent = 'A bet is a share of the pot, and the player without a button sees a pot of ' + money(total) + ', not ' + money(m.pot) +
       '. Your ' + money(m.bet) + ' bet is ' + pct0(m.playsLikeShare) + ' of it, so it gets the frequencies that a bet of ' + pct0(m.playsLikeShare) +
       ' of the pot gets in regular poker.';
     $('eq-your').textContent = 'Your bet, ' + money(m.bet);
@@ -608,7 +664,13 @@ function riverModel(inp) {
     var t = e.target;
     if (!t || !t.getAttribute) { return; }
     if (t.hasAttribute('data-bet')) { $('bet').value = t.getAttribute('data-bet'); render(); }
-    if (t.hasAttribute('data-need')) { state.needing = Number(t.getAttribute('data-need')); render(); }
+    if (t.hasAttribute('data-safe')) {
+      /* Clicking a square makes that many players safe; clicking the last safe one takes it back. */
+      var k = Number(t.getAttribute('data-safe')), safe = state.players - state.needing;
+      var next = clamp(k === safe ? k - 1 : k, 1, state.players - 2);
+      state.needing = state.players - next;
+      render();
+    }
   });
   var pending = false;
   function redraw() {
@@ -622,6 +684,7 @@ function riverModel(inp) {
   } else {
     window.addEventListener('resize', redraw);
   }
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(redraw); }
   render();
 })();
 </script>
