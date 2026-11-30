@@ -1,21 +1,30 @@
 # Squid game bet toy
 
-An interactive page about river bets in the classic squid game: a poker game where each player's first pot wins them a button, and the last player without one pays a bill.
+An interactive page about bets in the classic squid game: a poker game where each player's first pot wins them a button, and the last player without one pays a bill.
 
-Winning a pot can also win a button, so the same pot is worth more to a player who still needs one. The page shows what that does to a bet of the same size, against regular poker: how often a bluff must work, the price of a call, the bluff-to-value ratio that leaves the caller indifferent, and the bet size that restores the regular numbers.
+Winning a pot can also win a button, so the same pot is worth more to a player who still needs one. That extra value, the swing, is the same amount on every street. The page shows what it does to the usual bet sizes on the flop, turn and river, against regular poker.
 
-The page has three tabs. **Explore** shows the numbers for a river spot you set. **Three streets** takes the bets a solver names (b25, b40, b67, b80, b100, 3e and 2e) and gives the equivalent bet on the flop, turn and river for the line you pick: the same named bet taken on the pot the player without a button sees. **Practice** deals river hands at your table: each hand gives a pot, who has a button, and a range built for a regular-poker bet size, and you set the bet that leaves your opponent indifferent between calling and folding. It then shows how far off you were and the working. Add `#streets` or `#practice` to the address to open a tab directly.
+The page has two tabs.
+
+**Three streets** takes the bets a solver names (b25, b40, b67, b80, b100, 3e, 2e and all in) and follows the line you pick over the flop, turn and river. It can show two things:
+
+- the equivalent bet: the same named bet taken on the pot the player without a button sees, which is the chips plus the swing;
+- what a regular bet plays like: the regular bet as a share of that bigger pot, with the bluffing and calling frequencies that go with it.
+
+**River toy game** deals river hands at your table. Each hand gives a pot, who has a button, and a range built for a regular-poker bet size, and you set the bet that leaves your opponent indifferent between calling and folding. It then shows how far off you were and the working. Add `#practice` to the address to open the game directly.
 
 Open `index.html` in a browser. It is one file. It loads its typefaces from Fontshare and Google Fonts, and falls back to system fonts without them.
 
 ## The model
 
-Two players reach the river. One bets once, and the other calls or folds. The bettor holds either the best hand or a bluff, and the caller holds a hand that beats only a bluff. Every player is assumed equally likely to win each later pot.
+Two players with equal stacks. One of them bets once on each street, and the other calls or folds. The bettor holds either the best hand or a bluff, and the caller holds a hand that beats only a bluff. Whoever wins the pot takes a button if they need one, whichever street the hand ends on. Every player is assumed equally likely to win each later pot.
 
-- Folds a bluff needs to break even = bet / (pot + bettor's swing + bet)
-- Equity a call needs to break even = bet / (pot + 2 x bet + caller's swing)
-- Equivalent bet = chosen share x (pot + swing)
-- The bet that leaves a caller indifferent to a range built for a regular share = that share x (pot + caller's swing)
-- A caller with a button has no swing. A caller without one has (bill + one share) / the number of players still without a button if they lose this pot
+- The swing = (the bill + one share of it) / the number of players still without a button
+- Equivalent bet = the same named bet, taken on chips + swing
+- What a regular bet plays like = bet / (chips + swing)
+- Calls needed, so a bluff only breaks even = (chips + bettor's swing) / (chips + bettor's swing + bet)
+- Equity a call needs to break even = bet / (chips + 2 x bet + caller's swing)
+- 3e is the share of the pot that puts the stack in over three bets, and 2e over two, so 3e exists on the flop only and 2e on the flop and turn. With one street left the geometric bet is all in.
+- A caller with a button has no swing. A caller without one has (bill + one share) / the number of players still without a button if they lose this pot.
 
-The swing is what winning this pot is worth to a player beyond the chips. Raises, split pots and pots with more than two players are left out.
+Raises, draws, split pots and pots with more than two players are left out.
