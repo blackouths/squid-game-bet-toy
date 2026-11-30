@@ -154,6 +154,16 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-heig
 .plot { min-width: 0; }
 .plot svg { display: block; width: 100%; height: auto; }
 .plot .axis { stroke: var(--mute); stroke-width: 1; fill: none; }
+.plot .zero { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+.plot .ln { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.plot .ln.thin { stroke: var(--regular); stroke-width: 1; opacity: 0.6; }
+.plot .ln.acc { stroke: var(--value); }
+.plot .dot.acc { fill: var(--value); }
+.plot text.at { font-family: var(--sans); font-size: 13px; font-weight: 500; fill: var(--ink-2); }
+.plot text.val.acc { fill: var(--value); }
+.charts { display: grid; gap: 34px 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.fig { display: grid; gap: 8px; min-width: 0; align-content: start; }
+.fig figcaption { display: grid; gap: 2px; }
 .plot .dot.you { fill: var(--ink); }
 .plot .ring { fill: var(--bg); stroke-width: 1.75; }
 .plot .ring.acc { stroke: var(--value); }
@@ -276,7 +286,7 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-heig
   <header class="head">
     <div class="head-top">
       <h1><span>Squid Game</span> <span>Bet Toy</span> <em>&middot; classic</em></h1>
-      <div class="badge"><b id="badge-bill"></b> bill</div>
+      <div class="badge"><b id="badge-bill"></b> penalty</div>
     </div>
     <p class="sub"><strong id="game-line"></strong> In the squid game, winning a pot can also win you a button, so the same pot is worth more to the player who still needs one. Follow a bet over three streets, then try the river toy game.</p>
   </header>
@@ -288,7 +298,7 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-heig
     </div>
     <div class="game" role="group" aria-label="Your table">
       <span class="field"><label for="players">Players</label><input type="number" id="players" min="3" max="10" step="1" value="8" inputmode="numeric"></span>
-      <span class="field"><label for="bill">Bill, $</label><input type="number" id="bill" min="1" step="10" value="450" inputmode="numeric"></span>
+      <span class="field"><label for="bill">Penalty, $</label><input type="number" id="bill" min="1" step="10" value="450" inputmode="numeric"></span>
     </div>
   </div>
 
@@ -343,6 +353,21 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-heig
           <p class="small" id="s-note"></p>
         </section>
 
+        <section aria-labelledby="h-fade">
+          <h2 id="h-fade">Where the swing matters most</h2>
+          <div class="charts">
+            <figure class="fig">
+              <figcaption><h3 id="c-size-title"></h3><span class="small" id="c-size-cap"></span></figcaption>
+              <div class="plot" id="chart-size"></div>
+            </figure>
+            <figure class="fig">
+              <figcaption><h3>How far the frequencies move, if the regular bet is kept</h3><span class="small">Average over b25 to b100. Calls needed when that player bets, and bluffs into them when they call.</span></figcaption>
+              <div class="plot" id="chart-freq"></div>
+            </figure>
+          </div>
+          <p class="prose" id="s-fade"></p>
+        </section>
+
         <section aria-labelledby="h-line">
           <h2 id="h-line">The line you picked, street by street</h2>
           <div class="streets3" id="s-panels"></div>
@@ -359,7 +384,7 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-heig
             <li>Draws, full ranges of real hands and pots with more than two players are left out. Real spots will shift by less tidy amounts.</li>
           </ul>
           <div class="read">
-            <p><b>The swing</b> = (the bill + one share of it) / players still without a button</p>
+            <p><b>The swing</b> = (the penalty + one share of it) / players still without a button</p>
             <p><b>Equivalent bet</b> = the same named bet, taken on chips + swing</p>
             <p><b>What a regular bet plays like</b> = bet / (chips + swing)</p>
             <p><b>Calls needed</b> = (chips + bettor's swing) / (chips + bettor's swing + bet)</p>
@@ -382,7 +407,7 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-heig
           <button type="button" class="switch" id="g-hint" role="switch" aria-checked="false"><span>Show their swing</span><i aria-hidden="true"></i></button>
           <p class="small">An easier game: their swing is worked out for you.</p>
         </div>
-        <div class="ref"><span>Paying the bill against collecting a share</span><b class="mono" id="g-gap"></b></div>
+        <div class="ref"><span>Paying the penalty against collecting a share</span><b class="mono" id="g-gap"></b></div>
         <button type="button" class="ghost" id="g-reset">Start over</button>
       </aside>
 
@@ -564,6 +589,31 @@ function streetsModel(inp) {
   }
   return { streets: streets, regIn: inp.stack - reg.stack, eqIn: inp.stack - eq.stack, regLeft: reg.stack, eqLeft: eq.stack };
 }
+/* Street by street, for each usual share of the pot (b25 to b100) bet on all three streets, and their average:
+   how much bigger the equivalent bet is than the regular one, how much smaller the regular bet plays, and how
+   far the frequencies move when the regular bet is kept. A street where a bet would be all in is left out. */
+function streetAverages(pot, stack, swing) {
+  var keys = ['bigger', 'smaller', 'bluffs', 'calls'], sizes = [], avg = [], t;
+  NAMED_SIZES.forEach(function (z, i) {
+    if (!z.share) { return; }
+    var sm = streetsModel({ pot: pot, stack: stack, swing: swing, picks: [i, i, i] });
+    sizes.push({ id: z.id, streets: sm.streets.map(function (st) {
+      var whole = st.regBet > 0 && st.regBet < st.regStack - 1e-9 && st.eqBet < st.stack - 1e-9;
+      var regShare = st.regBet / st.regPot;
+      return whole ? {
+        bigger: (st.eqBet / st.chips) / regShare - 1, smaller: st.like / regShare - 1,
+        bluffs: st.bluffsSwing / st.bluffsReg - 1, calls: st.callSwing / st.callReg - 1
+      } : null;
+    }) });
+  });
+  for (t = 0; t < 3; t++) {
+    var row = { n: 0 };
+    keys.forEach(function (k) { row[k] = 0; });
+    sizes.forEach(function (s) { if (s.streets[t]) { row.n += 1; keys.forEach(function (k) { row[k] += s.streets[t][k]; }); } });
+    if (row.n) { keys.forEach(function (k) { row[k] /= row.n; }); avg.push(row); } else { avg.push(null); }
+  }
+  return { sizes: sizes, avg: avg };
+}
 </script>
 
 <script>
@@ -616,7 +666,7 @@ function streetsModel(inp) {
     var safe = state.players - state.needing;
 
     $('badge-bill').textContent = money(state.bill);
-    $('game-line').textContent = state.players + ' players' + DOT + (state.players - 1) + ' buttons, one each' + DOT + 'the last player without one pays ' + money(state.bill) + '.';
+    $('game-line').textContent = state.players + ' players' + DOT + (state.players - 1) + ' buttons, one each' + DOT + 'the last player without one pays a ' + money(state.bill) + ' penalty.';
     $('g-gap').textContent = money2(m.gap);
     Array.prototype.forEach.call(document.querySelectorAll('.pip'), function (el) {
       var k = Number(el.getAttribute('data-safe')), on = k <= safe;
@@ -668,7 +718,7 @@ function streetsModel(inp) {
     $('seg-need-swing').style.width = (S / seen * 100) + '%';
     $('seg-safe-chips').style.width = (pot / seen * 100) + '%';
     $('swing-text').textContent = 'With ' + state.needing + ' of ' + state.players + ' players still needing a button, each of them has a 1 in ' + state.needing +
-      ' chance of being the one who pays the ' + money(state.bill) + ' bill. Winning this pot removes that chance, which is worth ' + money2(S) +
+      ' chance of being the one who pays the ' + money(state.bill) + ' penalty. Winning this pot removes that chance, which is worth ' + money2(S) +
       '. It is the same amount on every street, so it is a big part of a small pot and a small part of a big one. A player who already has a button collects the same share whoever wins, so their pot is only the chips.';
 
     $('mode-equiv').setAttribute('aria-pressed', String(!like));
@@ -745,12 +795,86 @@ function streetsModel(inp) {
     $('s-panels').innerHTML = panels;
 
     var shares = sm.streets.map(function (st) { return pct0(like ? st.regSwingShare : st.swingShare); });
-    var fade = 'The swing is ' + money2(S) + ' on every street: ' + shares[0] + ' of the pot that player sees on the flop, ' + shares[1] + ' on the turn and ' + shares[2] + ' on the river.';
+    var swingLine = 'The swing is ' + money2(S) + ' on every street: ' + shares[0] + ' of the pot that player sees on the flop, ' + shares[1] + ' on the turn and ' + shares[2] + ' on the river.';
     $('s-total').textContent = like
-      ? fade + ' So a regular bet plays closer to its own size as the pot grows. It leaves the other player indifferent when the frequencies move as shown: bluff less into the player without a button, and call them more.'
+      ? swingLine + ' So a regular bet plays closer to its own size as the pot grows. It leaves the other player indifferent when the frequencies move as shown: bluff less into the player without a button, and call them more.'
       : 'Over the three streets the regular line puts in ' + money(sm.regIn) + ' and the equivalent line ' + money(sm.eqIn) +
-        (sm.regIn > 0 && Math.abs(sm.regIn - sm.eqIn) >= 0.5 ? ' (' + rel(sm.regIn, sm.eqIn) + ')' : '') + ', leaving ' + money(sm.regLeft) + ' and ' + money(sm.eqLeft) + ' behind. ' + fade +
+        (sm.regIn > 0 && Math.abs(sm.regIn - sm.eqIn) >= 0.5 ? ' (' + rel(sm.regIn, sm.eqIn) + ')' : '') + ', leaving ' + money(sm.regLeft) + ' and ' + money(sm.eqLeft) + ' behind. ' + swingLine +
         ' The equivalent keeps a regular range indifferent against that player, and it is the size their own bets are built on.';
+
+    fadeArgs = { pot: pot, stack: stack, swing: S, like: like };
+    fade();
+  }
+
+  /* A three-point chart: flop, turn, river. Thin grey lines for single sizes, accent lines with their values. */
+  function drawFade(host, spec) {
+    var W = Math.max(260, Math.round(host.clientWidth || 320)), H = 230, l = 16, r = 58, t = 28, b = 52;
+    var vals = [0];
+    spec.series.forEach(function (s) { s.values.forEach(function (v) { if (v !== null) { vals.push(v); } }); });
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    if (hi - lo < 1e-9) { hi = lo + 0.01; }
+    function sx(i) { return l + (W - l - r) * i / 2; }
+    function sy(v) { return t + (hi - v) / (hi - lo) * (H - t - b); }
+    function n(v) { return Math.round(v * 10) / 10; }
+    var o = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + spec.aria + '">'];
+    o.push('<line class="zero" x1="' + l + '" y1="' + n(sy(0)) + '" x2="' + (W - r) + '" y2="' + n(sy(0)) + '"/>');
+    STREETS.forEach(function (name, i) {
+      o.push('<text class="at" x="' + n(sx(i)) + '" y="' + (H - 8) + '" text-anchor="' + (i === 0 ? 'start' : i === 2 ? 'end' : 'middle') + '">' + name + '</text>');
+    });
+    spec.series.forEach(function (s) {
+      var pts = [];
+      s.values.forEach(function (v, i) { if (v !== null) { pts.push(n(sx(i)) + ',' + n(sy(v))); } });
+      if (pts.length > 1) { o.push('<polyline class="ln ' + s.cls + '" points="' + pts.join(' ') + '"/>'); }
+    });
+    spec.series.forEach(function (s) {
+      if (s.cls === 'thin') { return; }
+      var last = -1;
+      s.values.forEach(function (v, i) {
+        if (v === null) { return; }
+        last = i;
+        o.push('<circle class="dot acc" cx="' + n(sx(i)) + '" cy="' + n(sy(v)) + '" r="4"/>');
+        o.push('<text class="val acc" x="' + n(sx(i)) + '" y="' + n(sy(v) + (v >= 0 ? -10 : 21)) + '" text-anchor="' + (i === 0 ? 'start' : 'middle') + '">' + spec.fmt(v) + '</text>');
+      });
+      if (s.label && last >= 0) { o.push('<text class="lab acc" x="' + n(sx(last) + 9) + '" y="' + n(sy(s.values[last]) + 5) + '">' + s.label + '</text>'); }
+    });
+    o.push('</svg>');
+    host.innerHTML = o.join('');
+  }
+
+  var fadeArgs = null;
+  function fade() {
+    if (!fadeArgs) { return; }
+    /* Drawn for stacks deep enough for every bet, so each street averages the same five sizes. */
+    var a = streetAverages(fadeArgs.pot, 1e12, fadeArgs.swing), like = fadeArgs.like, key = like ? 'smaller' : 'bigger';
+    var sign = function (v) { var p = Math.round(v * 100); return (p > 0 ? '+' : p < 0 ? MINUS : '') + Math.abs(p) + '%'; };
+    var avgOf = function (k) { return a.avg.map(function (row) { return row ? row[k] : null; }); };
+    var byStreet = function (k) {
+      var parts = [];
+      avgOf(k).forEach(function (v, i) { if (v !== null) { parts.push(Math.abs(Math.round(v * 100)) + '% on the ' + STREETS[i].toLowerCase()); } });
+      return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts.join('');
+    };
+    var series = a.sizes.map(function (s) { return { cls: 'thin', values: s.streets.map(function (st) { return st ? st[key] : null; }) }; });
+    series.push({ cls: 'acc', values: avgOf(key) });
+
+    $('c-size-title').textContent = like ? 'How much smaller a regular bet plays' : 'How much bigger the equivalent bet is';
+    $('c-size-cap').textContent = 'Average over b25 to b100, each bet on all three streets, with stacks deep enough for all of them. The thin lines are the single sizes, with b25 ' + (like ? 'lowest' : 'highest') + '.';
+    drawFade($('chart-size'), {
+      aria: (like ? 'How much smaller a regular bet plays, by street: ' : 'How much bigger the equivalent bet is, by street: ') + byStreet(key) + '.',
+      series: series, fmt: sign
+    });
+    drawFade($('chart-freq'), {
+      aria: 'Calls needed rise by ' + byStreet('calls') + '. Bluffs drop by ' + byStreet('bluffs') + '.',
+      series: [{ cls: 'acc', values: avgOf('calls'), label: 'Calls' }, { cls: 'acc', values: avgOf('bluffs'), label: 'Bluffs' }], fmt: sign
+    });
+    if (!byStreet(key)) {
+      $('s-fade').textContent = 'With this stack there is nothing left to bet, so there is nothing to compare.';
+      return;
+    }
+    $('s-fade').textContent = (like
+      ? 'Averaged over the usual sizes, a regular bet is a smaller share of the pot that player sees by ' + byStreet(key) + '.'
+      : 'Averaged over the usual sizes, the equivalent bet is bigger than the regular one by ' + byStreet(key) + '.') +
+      ' If the regular bet is kept, the caller has to call the player without a button more often by ' + byStreet('calls') +
+      ', and bluffs into that player drop by ' + byStreet('bluffs') + '. The swing is the same amount on every street, so every effect is largest on the flop.';
   }
 
   ['s-pot', 's-stack'].forEach(function (id) { $(id).addEventListener('input', renderStreets); });
@@ -949,7 +1073,7 @@ function streetsModel(inp) {
       if (on && focusTab) { tab.focus(); }
     });
     try { history.replaceState(null, '', name === 'streets' ? location.pathname + location.search : '#' + name); } catch (e) { /* the address cannot change inside some frames */ }
-    if (name === 'practice') { strip(); }   /* the drawing measures its own width, so it is made again once it can be seen */
+    if (name === 'practice') { strip(); } else { fade(); }   /* drawings measure their own width, so they are made again once they can be seen */
   }
   VIEWS.forEach(function (v) { $('tab-' + v).addEventListener('click', function () { show(v, false); }); });
   $('tabs').addEventListener('keydown', function (e) {
@@ -979,10 +1103,11 @@ function streetsModel(inp) {
   function redraw() {
     if (pending) { return; }
     pending = true;
-    requestAnimationFrame(function () { pending = false; strip(); });
+    requestAnimationFrame(function () { pending = false; strip(); if (!$('view-streets').hidden) { fade(); } });
   }
   if (typeof ResizeObserver === 'function') {
-    new ResizeObserver(redraw).observe($('g-strip'));
+    var ro = new ResizeObserver(redraw);
+    ['g-strip', 'chart-size', 'chart-freq'].forEach(function (id) { ro.observe($(id)); });
   } else {
     window.addEventListener('resize', redraw);
   }
