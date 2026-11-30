@@ -210,6 +210,41 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-heig
 .read { display: grid; gap: 6px; max-width: 44rem; padding: 14px 16px; border-radius: 12px; background: var(--panel); color: var(--ink-2); font-size: 0.9375rem; }
 .read b { color: var(--ink); font-weight: 600; }
 
+/* Three streets: named bets in a table of buttons, then one panel per street for the line that was picked. */
+.fields { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; font-size: 0.9375rem; color: var(--ink-2); }
+.fields input {
+  font-family: var(--mono); font-size: 0.9375rem; font-weight: 500; width: 6.5rem; padding: 7px 8px; text-align: right;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink);
+}
+.tbl-wide { overflow-x: auto; }
+.sizes { border-collapse: collapse; width: 100%; max-width: 46rem; }
+.sizes th { text-align: left; font-weight: 600; }
+.sizes thead th { vertical-align: bottom; padding: 0 3px 6px; }
+.sizes thead th b { display: block; font-family: var(--display); font-size: 1.15rem; font-weight: 600; }
+.sizes thead th small { display: block; font-size: 0.8rem; font-weight: 400; line-height: 1.3; color: var(--mute); }
+.sizes thead th small.acc { color: var(--value); }
+.sizes tbody th { padding: 3px 10px 3px 0; white-space: nowrap; vertical-align: middle; }
+.sizes tbody th b { font-family: var(--mono); font-size: 1rem; font-weight: 700; }
+.sizes tbody th small { display: block; font-size: 0.78rem; font-weight: 400; color: var(--mute); }
+.sizes td { padding: 3px; }
+.cell { display: grid; gap: 2px; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.cell[aria-pressed="true"] { background: var(--panel-2); border-color: var(--ink); }
+.cell .pc { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 0.84rem; font-weight: 500; color: var(--mute); }
+.cell .pc b { font-size: 1.1rem; font-weight: 700; color: var(--value); }
+.cell .usd { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 0.8rem; font-weight: 500; color: var(--ink-2); }
+.cell .usd .was { color: var(--mute); }
+.streets3 { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.tag { font-family: var(--mono); font-size: 0.875rem; font-weight: 700; line-height: 1.2; padding: 3px 8px; border-radius: 6px; background: var(--panel-2); color: var(--ink); }
+.row .barline { margin-top: 6px; }
+@media (max-width: 620px) {
+  .tabs button { padding: 9px 13px; }
+  .sizes tbody th { padding-right: 6px; }
+  .sizes tbody th small { display: none; }
+  .sizes td { padding: 2px; }
+  .cell { padding: 7px 6px; }
+  .cell .usd .was { display: none; }
+}
+
 /* Practice: the session in the rail, one hand laid out like a reference card. */
 .score { display: grid; }
 .score div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
@@ -274,12 +309,13 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-heig
       <h1><span>Squid Game</span> <span>Bet Toy</span> <em>&middot; classic</em></h1>
       <div class="badge"><b id="badge-bill"></b> bill</div>
     </div>
-    <p class="sub"><strong id="game-line"></strong> In the squid game, winning a pot can also win you a button, so the same river pot is worth more to the player who still needs one. Explore what that does to a bet, then practise sizing your own.</p>
+    <p class="sub"><strong id="game-line"></strong> In the squid game, winning a pot can also win you a button, so the same river pot is worth more to the player who still needs one. Explore what that does to a river bet, follow it over three streets, then practise sizing your own.</p>
   </header>
 
   <div class="bar">
-    <div class="tabs" id="tabs" role="tablist" aria-label="Explore or practise">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Explore, three streets or practise">
       <button type="button" role="tab" id="tab-explore" aria-controls="view-explore" aria-selected="true">Explore</button>
+      <button type="button" role="tab" id="tab-streets" aria-controls="view-streets" aria-selected="false" tabindex="-1">Three streets</button>
       <button type="button" role="tab" id="tab-practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">Practice</button>
     </div>
     <div class="game" role="group" aria-label="Your table">
@@ -447,6 +483,43 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-heig
       </div>
     </div>
 
+    <div class="view streets" id="view-streets" role="tabpanel" aria-labelledby="tab-streets" hidden>
+      <aside class="rail" aria-label="The hand">
+        <div class="fields">
+          <label for="s-pot">Chips in the pot on the flop, $</label>
+          <input type="number" id="s-pot" min="10" step="5" value="600" inputmode="numeric">
+          <label for="s-stack">Stack behind, $</label>
+          <input type="number" id="s-stack" min="0" step="100" value="5000" inputmode="numeric">
+        </div>
+        <div class="ctl">
+          <div class="lab" id="spips-lab">Who has a button</div>
+          <div class="pips" id="spips" role="group" aria-labelledby="spips-lab"></div>
+          <div class="pip-cap" id="spip-cap"></div>
+        </div>
+        <div class="ref"><span>The swing, for the player without a button</span><b class="mono" id="s-swing"></b></div>
+        <div class="key">
+          <span>Regular poker</span>
+          <span class="k-acc">The player without a button</span>
+        </div>
+      </aside>
+
+      <div class="main">
+        <section aria-labelledby="h-sizes">
+          <h2 id="h-sizes">Equivalent bets on each street</h2>
+          <p class="prose">The swing is the same amount on every street, so it is a big part of a small pot and a small part of a big one. Name a bet the way a solver does. Its equivalent is that same bet taken on the pot the player without a button sees: the chips plus the swing. Pick the bet that goes in on each street, and the next street's pot follows.</p>
+          <div class="tbl-wide"><table class="sizes" id="s-table"></table></div>
+          <p class="small">b67 is 67% of the pot. 3e is the share that puts the stack in over three bets, 2e over two. Each cell gives the bet as a share of the chips, regular poker first, then the equivalent in dollars. Under each street are the chips on the regular line and on the equivalent line. A geometric bet can come out smaller later on the equivalent line, because more of the stack has already gone in. All in is the same bet in both games.</p>
+        </section>
+
+        <section aria-labelledby="h-line">
+          <h2 id="h-line">The line you picked, street by street</h2>
+          <div class="streets3" id="s-panels"></div>
+          <p class="prose" id="s-total"></p>
+          <p class="prose">There are two ways to leave the other player indifferent on a street. Keep a regular range and bet the equivalent, or keep the regular bet and change how often you bluff into that player or call them. The equivalent is also the size that player's own bets are built on, because it is their pot. Stacks are assumed equal, with one bet a street and no raises.</p>
+        </section>
+      </div>
+    </div>
+
     <div class="view practice" id="view-practice" role="tabpanel" aria-labelledby="tab-practice" hidden>
       <aside class="rail" aria-label="Your session">
         <dl class="score">
@@ -587,6 +660,47 @@ function dealSpot(players, bill, rnd) {
   var pot = Math.max(unit, floor, Math.round(bill * (0.6 + rnd() * 3.9) / unit) * unit);
   return { players: players, bill: bill, needing: needing, youNeed: kind[0], oppNeeds: kind[1], pot: pot, share: share };
 }
+
+/* Three streets. Bets named the way a solver names them: b67 is 67% of the pot; 3e is the share that puts the
+   stack in over three bets of the same share, 2e over two. The equivalent of a named bet is that same bet
+   taken on the pot the player without a button sees (chips + swing), with the same stack behind. */
+var NAMED_SIZES = [
+  { id: 'b25', share: 0.25 }, { id: 'b40', share: 0.4 }, { id: 'b67', share: 0.67 }, { id: 'b80', share: 0.8 }, { id: 'b100', share: 1 },
+  { id: '3e', streets: 3 }, { id: '2e', streets: 2 }
+];
+function namedBet(size, pot, stack) {
+  if (!(pot > 0) || !(stack > 0)) { return 0; }
+  var share = size.streets ? (Math.pow((pot + 2 * stack) / pot, 1 / size.streets) - 1) / 2 : size.share;
+  return Math.min(stack, share * pot);
+}
+/* inp: pot (chips on the flop), stack, swing, picks (which named bet goes in on the flop, turn and river).
+   Two lines run side by side: regular poker, and the equivalent bets, whose chips grow faster. */
+function streetsModel(inp) {
+  var S = inp.swing, reg = { pot: inp.pot, stack: inp.stack }, eq = { pot: inp.pot, stack: inp.stack }, streets = [], t, i;
+  for (t = 0; t < 3; t++) {
+    var st = { regPot: reg.pot, regStack: reg.stack, chips: eq.pot, stack: eq.stack, seen: eq.pot + S, swingShare: S / (eq.pot + S), cells: [] };
+    for (i = 0; i < NAMED_SIZES.length; i++) {
+      st.cells.push({ regBet: namedBet(NAMED_SIZES[i], reg.pot, reg.stack), eqBet: namedBet(NAMED_SIZES[i], eq.pot + S, eq.stack) });
+    }
+    st.regBet = st.cells[inp.picks[t]].regBet;
+    st.eqBet = st.cells[inp.picks[t]].eqBet;
+    reg.pot += 2 * st.regBet; reg.stack -= st.regBet;
+    eq.pot += 2 * st.eqBet; eq.stack -= st.eqBet;
+    streets.push(st);
+  }
+  /* Keeping the regular bets instead: how the frequencies move, working back from the river. */
+  var regRange = 1, swingRange = 1;
+  for (t = 2; t >= 0; t--) {
+    var s = streets[t], b = s.regBet, P = s.regPot;
+    s.callReg = P / (P + b);                    /* how often the caller calls, regular poker */
+    s.callSwing = (P + S) / (P + S + b);        /* and when the bettor is the player without a button */
+    regRange *= 1 + b / (P + b);
+    swingRange *= 1 + b / (P + S + b);          /* the caller is the player without a button */
+    s.bluffsReg = 100 * (regRange - 1);         /* bluffs still betting this street, per 100 value bets */
+    s.bluffsSwing = 100 * (swingRange - 1);
+  }
+  return { streets: streets, regIn: inp.stack - reg.stack, eqIn: inp.stack - eq.stack, regLeft: reg.stack, eqLeft: eq.stack };
+}
 </script>
 
 <script>
@@ -616,11 +730,13 @@ function dealSpot(players, bill, rnd) {
 
   /* One square per player, as on the reference cards: filled is safe, outlined still needs a button. */
   function buildPips() {
-    var html = '';
-    for (var k = 1; k <= state.players; k++) {
-      html += '<button type="button" class="pip" id="pip-' + k + '" data-safe="' + k + '"></button>';
-    }
-    $('pips').innerHTML = html;
+    ['pip', 'spip'].forEach(function (prefix) {      /* the same squares on the Explore and Three streets rails */
+      var html = '';
+      for (var k = 1; k <= state.players; k++) {
+        html += '<button type="button" class="pip" id="' + prefix + '-' + k + '" data-safe="' + k + '"></button>';
+      }
+      $(prefix + 's').innerHTML = html;
+    });
     builtFor = state.players;
   }
 
@@ -798,6 +914,7 @@ function dealSpot(players, bill, rnd) {
       el.setAttribute('aria-label', 'Player ' + k + (on ? ' has a button' : ' still needs a button'));
     });
     $('pip-cap').textContent = safe + ' safe' + DOT + state.needing + ' need one';
+    $('spip-cap').textContent = $('pip-cap').textContent;
 
     var total = m.pot + m.swing;
     $('t-chips').textContent = money(m.pot);
@@ -838,7 +955,94 @@ function dealSpot(players, bill, rnd) {
       signed(m.callEV(x, m.swing)) + ' for the player without a button.';
 
     charts(m);
+    renderStreets();
   }
+
+  /* ---------- Three streets: named bets and their equivalents ---------- */
+  var STREETS = ['Flop', 'Turn', 'River'];
+  var hand = { picks: [2, 2, 2] };   /* b67 on each street to start */
+
+  /* The table is built once; each cell is a button that picks the bet for its street. */
+  function buildSizes() {
+    var h = '<thead><tr><th scope="col">Bet</th>';
+    STREETS.forEach(function (name, t) {
+      h += '<th scope="col"><b>' + name + '</b><small id="sh-chips-' + t + '"></small><small class="acc" id="sh-seen-' + t + '"></small></th>';
+    });
+    h += '</tr></thead><tbody>';
+    NAMED_SIZES.forEach(function (z, i) {
+      h += '<tr><th scope="row"><b>' + z.id + '</b><small>' + (z.streets ? 'stack in over ' + z.streets + ' bets' : Math.round(z.share * 100) + '% of the pot') + '</small></th>';
+      for (var t = 0; t < 3; t++) {
+        h += '<td><button type="button" class="cell" id="sc-' + t + '-' + i + '" data-street="' + t + '" data-size="' + i + '"></button></td>';
+      }
+      h += '</tr>';
+    });
+    $('s-table').innerHTML = h + '</tbody>';
+  }
+
+  function renderStreets() {
+    var rawStack = $('s-stack').value;
+    var pot = clamp(Number($('s-pot').value) || 600, 10, 1000000);
+    var stack = rawStack === '' ? 5000 : clamp(Number(rawStack) || 0, 0, 10000000);
+    var S = model.swing;
+    var sm = streetsModel({ pot: pot, stack: stack, swing: S, picks: hand.picks });
+    var moved = function (a, c) { return Math.abs(a - c) > 1e-9; };
+    var panels = '';
+    $('s-swing').textContent = money2(S);
+
+    sm.streets.forEach(function (st, t) {
+      var none = st.stack < 0.5 && st.regStack < 0.5;
+      $('sh-chips-' + t).textContent = Math.abs(st.regPot - st.chips) < 0.5 ? money(st.chips) + ' in chips' : 'chips ' + money(st.regPot) + ' ' + ARROW + ' ' + money(st.chips);
+      $('sh-seen-' + t).textContent = money(st.seen) + ' with the swing';
+      st.cells.forEach(function (c, i) {
+        var el = $('sc-' + t + '-' + i), z = NAMED_SIZES[i];
+        var regShare = c.regBet / st.regPot, eqShare = c.eqBet / st.chips, allIn = st.stack > 0.5 && c.eqBet >= st.stack - 0.005;
+        el.disabled = none;
+        el.setAttribute('aria-pressed', String(!none && hand.picks[t] === i));
+        if (none) {
+          el.innerHTML = '<span class="usd">nothing behind</span>';
+          el.setAttribute('aria-label', STREETS[t] + ', ' + z.id + ': nothing left to bet');
+          return;
+        }
+        el.innerHTML = '<span class="pc"><span>' + pct0(regShare) + ' ' + ARROW + '</span><b>' + pct0(eqShare) + '</b></span>' +
+          '<span class="usd"><span class="was">' + money(c.regBet) + ' ' + ARROW + ' </span>' + money(c.eqBet) + (allIn ? ' all in' : '') + '</span>';
+        el.setAttribute('aria-label', STREETS[t] + ', ' + z.id + ': ' + pct0(regShare) + ' of the pot in regular poker, ' + money(c.regBet) +
+          '. Equivalent ' + money(c.eqBet) + ', ' + pct0(eqShare) + ' of the chips.');
+      });
+
+      var regShare = st.regBet / st.regPot, eqShare = st.eqBet / st.chips;
+      panels += '<div class="panel"><div class="who"><h3>' + STREETS[t] + '</h3><span class="tag">' + NAMED_SIZES[hand.picks[t]].id + '</span></div>';
+      if (st.regBet < 0.005 && st.eqBet < 0.005) {
+        panels += '<p class="small">Nothing left to bet on this street.</p></div>';
+        return;
+      }
+      panels += '<dl class="rows">' +
+        '<div class="rows-head">Keep the range, bet the equivalent</div>' +
+        '<div class="row"><dt>Bet</dt><dd>' + change(money(st.regBet), money(st.eqBet), moved(st.regBet, st.eqBet), st.regBet > 0 ? rel(st.regBet, st.eqBet) : '') + '</dd></div>' +
+        '<div class="row"><dt>As a share of the chips</dt><dd>' + change(pct0(regShare), pct0(eqShare), moved(regShare, eqShare), regShare > 0 ? rel(regShare, eqShare) : '') + '</dd></div>' +
+        '<div class="row"><dt>The swing, as a share of the pot that player sees</dt><dd><b class="flat">' + pct0(st.swingShare) + '</b>' +
+        '<div class="barline" aria-hidden="true"><span class="seg-chips" style="width:' + ((1 - st.swingShare) * 100) + '%"></span><span class="seg-swing" style="width:' + (st.swingShare * 100) + '%"></span></div></dd></div>' +
+        '<div class="rows-head">Keep the bet, change how often</div>' +
+        '<div class="row"><dt>Bluffs per 100 value bets, when that player calls</dt><dd>' +
+        change(String(Math.round(st.bluffsReg)), String(Math.round(st.bluffsSwing)), moved(st.bluffsReg, st.bluffsSwing), st.bluffsReg > 0 ? rel(st.bluffsReg, st.bluffsSwing) : '') + '</dd></div>' +
+        '<div class="row"><dt>Calls needed, when that player bets</dt><dd>' + change(pct1(st.callReg), pct1(st.callSwing), moved(st.callReg, st.callSwing), rel(st.callReg, st.callSwing)) + '</dd></div>' +
+        '</dl></div>';
+    });
+    $('s-panels').innerHTML = panels;
+
+    $('s-total').textContent = 'Over the three streets the regular line puts in ' + money(sm.regIn) + ' and the equivalent line ' + money(sm.eqIn) +
+      (sm.regIn > 0 && Math.abs(sm.regIn - sm.eqIn) >= 0.5 ? ' (' + rel(sm.regIn, sm.eqIn) + ')' : '') + ', leaving ' + money(sm.regLeft) + ' and ' + money(sm.eqLeft) +
+      ' behind. The swing is ' + money2(S) + ' on every street: ' + pct0(sm.streets[0].swingShare) + ' of the pot that player sees on the flop, ' +
+      pct0(sm.streets[1].swingShare) + ' on the turn and ' + pct0(sm.streets[2].swingShare) + ' on the river.';
+  }
+
+  ['s-pot', 's-stack'].forEach(function (id) { $(id).addEventListener('input', renderStreets); });
+  $('s-table').addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== this && !(t.getAttribute && t.hasAttribute('data-street'))) { t = t.parentNode; }
+    if (!t || t === this || t.disabled) { return; }
+    hand.picks[Number(t.getAttribute('data-street'))] = Number(t.getAttribute('data-size'));
+    renderStreets();
+  });
 
   /* ---------- Practice: set the bet that leaves the caller indifferent ---------- */
   var game = { no: 0, deal: null, spot: null, done: false, bet: 0, hint: false, hands: 0, hits: 0, missSum: 0, streak: 0, best: 0 };
@@ -1015,7 +1219,7 @@ function dealSpot(players, bill, rnd) {
   });
 
   /* ---------- Tabs ---------- */
-  var VIEWS = ['explore', 'practice'];
+  var VIEWS = ['explore', 'streets', 'practice'];
   function show(name, focusTab) {
     VIEWS.forEach(function (v) {
       var on = v === name, tab = $('tab-' + v);
@@ -1024,13 +1228,17 @@ function dealSpot(players, bill, rnd) {
       $('view-' + v).hidden = !on;
       if (on && focusTab) { tab.focus(); }
     });
-    try { history.replaceState(null, '', name === 'practice' ? '#practice' : location.pathname + location.search); } catch (e) { /* the address cannot change inside some frames */ }
-    redraw();
+    try { history.replaceState(null, '', name === 'explore' ? location.pathname + location.search : '#' + name); } catch (e) { /* the address cannot change inside some frames */ }
+    /* Drawings measure their own width, so they are made again now that their view can be seen. */
+    if (name === 'explore' && model) { charts(model); }
+    if (name === 'practice') { strip(); }
   }
   VIEWS.forEach(function (v) { $('tab-' + v).addEventListener('click', function () { show(v, false); }); });
   $('tabs').addEventListener('keydown', function (e) {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') { return; }
-    show($('tab-explore').getAttribute('aria-selected') === 'true' ? 'practice' : 'explore', true);
+    var now = 0;
+    VIEWS.forEach(function (v, i) { if ($('tab-' + v).getAttribute('aria-selected') === 'true') { now = i; } });
+    show(VIEWS[(now + (e.key === 'ArrowRight' ? 1 : VIEWS.length - 1)) % VIEWS.length], true);
     e.preventDefault();
   });
 
@@ -1068,10 +1276,12 @@ function dealSpot(players, bill, rnd) {
   if (document.fonts && document.fonts.ready) { document.fonts.ready.then(redraw); }
 
   $('g-rule').textContent = 'On the money is within ' + pct0(GRADE.hit) + ' of the indifferent bet. Close is within ' + pct0(GRADE.close) + '.';
+  buildSizes();
   render();
   gameScore();
   newHand(false);
-  if (location.hash === '#practice') { show('practice', false); }
+  var opened = location.hash.slice(1);
+  if (opened === 'streets' || opened === 'practice') { show(opened, false); }
 })();
 </script>
 </body>
