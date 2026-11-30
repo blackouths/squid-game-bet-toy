@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#16181a">
 <meta name="description" content="Bets in the squid game: what the usual bet sizes are worth on the flop, turn and river when one player still needs a button.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Squid Game Bet Toy">
@@ -26,7 +27,8 @@ img { max-width: 100%; }
 /* Layout: a white page set like a short paper. One typeface (Archivo), black ink, hairline rules, one blue for
    the player without a button, and a yellow marker on what was picked. The table has its caption above and its
    notes below, and so does each figure. Two views behind tabs, each a column of settings beside the text.
-   One light theme by choice. */
+   Light and dark are the same page with paper and ink exchanged: the dark marker is a deep yellow under light
+   ink, and the pen is a lighter tint of the same blue. Every colour below is a token, so both follow. */
 :root {
   --paper: #ffffff;
   --ink: #16181a;
@@ -35,10 +37,24 @@ img { max-width: 100%; }
   --rule: #d5d8db;
   --soft: #f3f4f6;
   --regular: #8a9099;
+  --faint: #c2c6cb;
   --accent: #1f4fd8;
   --mark: #ffe45c;
+  --mark-ring: #ffe45c;
   --sans: Archivo, "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #16181a; --ink: #f1f2f3; --ink-2: #d2d5d9; --mute: #a1a7ae; --rule: #3a3f45; --soft: #202327;
+    --regular: #8a9099; --faint: #4d535a; --accent: #8cabff; --mark: #665308; --mark-ring: #c9a70a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #16181a; --ink: #f1f2f3; --ink-2: #d2d5d9; --mute: #a1a7ae; --rule: #3a3f45; --soft: #202327;
+  --regular: #8a9099; --faint: #4d535a; --accent: #8cabff; --mark: #665308; --mark-ring: #c9a70a;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -66,6 +82,8 @@ h1 { font-weight: 800; font-size: clamp(2rem, 6vw, 2.9rem); line-height: 1.03; l
 .hl { background: var(--mark); color: var(--ink); padding: 1px 4px; border-radius: 2px; font-weight: 700; white-space: nowrap; }
 .game { display: flex; align-items: center; gap: 8px 22px; flex-wrap: wrap; font-size: 0.9375rem; color: var(--ink-2); }
 .field { display: inline-flex; align-items: center; gap: 8px; }
+.setup { display: flex; align-items: center; justify-content: space-between; gap: 6px 22px; flex-wrap: wrap; min-width: 0; }
+.setup .switch { width: auto; gap: 10px; font-size: 0.9375rem; font-weight: 500; color: var(--ink-2); }
 .game input, .fields input {
   font: inherit; font-size: 0.9375rem; font-weight: 600; color: var(--ink); width: 5.25rem; padding: 6px 8px; text-align: right;
   border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; background: var(--soft);
@@ -159,7 +177,7 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
 .plot .zero { stroke: var(--rule); stroke-width: 1; fill: none; }
 .plot .ln { fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .plot .ln.thin { stroke: var(--regular); stroke-width: 1; }
-.plot .ln.thin.faint { stroke: #c2c6cb; }
+.plot .ln.thin.faint { stroke: var(--faint); }
 .plot .ln.main { stroke: var(--ink); stroke-width: 1.5; }
 .plot .lead { stroke: var(--regular); stroke-width: 0.75; fill: none; }
 .plot .dot { fill: var(--ink); }
@@ -223,7 +241,7 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
 .seat { flex: 1 1 0; min-width: 0; max-width: 40px; display: grid; gap: 8px; justify-items: center; }
 .seat i { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); }
 .seat.on i { background: var(--ink); }
-.seat.in i { outline: 3px solid var(--mark); outline-offset: 2px; }
+.seat.in i { outline: 3px solid var(--mark-ring); outline-offset: 2px; }
 .seat small { min-height: 0.8rem; font-size: 0.8125rem; font-weight: 700; line-height: 1; color: var(--ink); white-space: nowrap; }
 .status { display: flex; flex-wrap: wrap; gap: 6px 22px; font-weight: 600; }
 .status span { display: inline-flex; align-items: center; gap: 8px; }
@@ -270,9 +288,12 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
   <header class="head">
     <h1>Squid Game Bet Toy</h1>
     <p class="sub"><span id="game-line"></span> <span class="hl"><span id="badge-bill"></span> penalty</span>. Winning a pot can also win you a button, so the same pot is worth more to the player who still needs one. Follow a bet over three streets, then try the river toy game.</p>
-    <div class="game" role="group" aria-label="Your table">
-      <span class="field"><label for="players">Players</label><input type="number" id="players" min="3" max="10" step="1" value="8" inputmode="numeric"></span>
-      <span class="field"><label for="bill">Penalty, $</label><input type="number" id="bill" min="1" step="10" value="450" inputmode="numeric"></span>
+    <div class="setup">
+      <div class="game" role="group" aria-label="Your table">
+        <span class="field"><label for="players">Players</label><input type="number" id="players" min="3" max="10" step="1" value="8" inputmode="numeric"></span>
+        <span class="field"><label for="bill">Penalty, $</label><input type="number" id="bill" min="1" step="10" value="450" inputmode="numeric"></span>
+      </div>
+      <button type="button" class="switch" id="theme" role="switch" aria-checked="false"><span>Dark mode</span><i aria-hidden="true"></i></button>
     </div>
   </header>
 
@@ -962,7 +983,7 @@ function spread(items, gap, top, foot) {
     $('c-size-title').textContent = like
       ? 'A regular bet plays ' + pctSize(size[0]) + ' smaller on the flop than its share of the chips. By the river the gap is ' + pctSize(size[2]) + ' on average.'
       : 'Measured as a share of the pot, the equivalent bet is ' + pctSize(size[0]) + ' bigger than the regular bet on the flop. By the river the gap is ' + pctSize(size[2]) + ' on average.';
-    $('c-size-cap').innerHTML = '<i>Notes:</i> Each grey line is one bet size used on all three streets, and the black line is their average. ' + (like
+    $('c-size-cap').innerHTML = '<i>Notes:</i> Each grey line is one bet size used on all three streets, and the heavy line is their average. ' + (like
       ? 'A regular bet is a share of the chips. Against the player without a button the pot is the chips plus the swing, so the same bet is a smaller share of it, and the figure shows how much smaller. All five sizes start together because on the flop the swing is the same ' + pctSize(size[0]) + ' of that pot whatever the bet.'
       : 'Each bet is measured as a share of the chips in the pot when it is made. All five sizes start together because on the flop the swing adds the same ' + pctSize(size[0]) + ' to the pot whatever the bet.') +
       closes + drawn;
@@ -977,7 +998,7 @@ function spread(items, gap, top, foot) {
       ' more often and bluffed ' + pctSize(bluffs[0]) + ' less, on average.';
     $('c-freq-cap').innerHTML = '<i>Notes:</i> Calls is how often the other player has to call when the player without a button bets. ' +
       'Bluffs is the number of bluffs for every 100 value bets when that player is the one calling. Each is set against regular poker for the same bet. ' +
-      'The black lines are averages over the five sizes in Figure 1, and the grey lines are the single sizes. On the flop ' + mc.id + ' moves the calls the furthest (' + pctSigned(mc.v) +
+      'The heavy lines are averages over the five sizes in Figure 1, and the grey lines are the single sizes. On the flop ' + mc.id + ' moves the calls the furthest (' + pctSigned(mc.v) +
       ') and ' + mb.id + ' moves the bluffs the furthest (' + pctSigned(mb.v) + '). Pot, swing and stacks as in Figure 1.';
     drawFigure($('chart-freq'), {
       yTitle: 'Change from regular poker',
@@ -1170,6 +1191,35 @@ function spread(items, gap, top, foot) {
     gameScore();
     newHand(false);
   });
+
+  /* ---------- Light and dark ---------- */
+  /* The page follows the viewer's own setting: the host's choice if it made one, else the system's. The switch
+     overrides that and the browser remembers it where it can. Colours all come from the stylesheet's tokens,
+     so nothing is drawn again. */
+  var root = document.documentElement, THEME_KEY = 'squid-bet-toy-theme';
+  var darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function isDark() {
+    var set = root.getAttribute('data-theme');
+    return set ? set === 'dark' : !!(darkQuery && darkQuery.matches);
+  }
+  function showTheme() {
+    $('theme').setAttribute('aria-checked', String(isDark()));
+    var paper = getComputedStyle(root).getPropertyValue('--paper').trim();
+    Array.prototype.forEach.call(document.querySelectorAll('meta[name="theme-color"]'), function (m) { m.setAttribute('content', paper); });
+  }
+  $('theme').addEventListener('click', function () {
+    var next = isDark() ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* storage can be blocked: the choice then lasts for this visit */ }
+    showTheme();
+  });
+  try {
+    var kept = localStorage.getItem(THEME_KEY);
+    if (kept === 'dark' || kept === 'light') { root.setAttribute('data-theme', kept); }
+  } catch (e) { /* no storage: follow the viewer's setting */ }
+  if (darkQuery && darkQuery.addEventListener) { darkQuery.addEventListener('change', showTheme); }
+  if (typeof MutationObserver === 'function') { new MutationObserver(showTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] }); }
+  showTheme();
 
   /* ---------- Tabs ---------- */
   var VIEWS = ['streets', 'practice'];
