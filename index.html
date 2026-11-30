@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0e1116">
-<meta name="description" content="River bets in the squid game: what a bet of the same size does to bluffing and calling when one player still needs a button.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Bets in the squid game: what the usual bet sizes are worth on the flop, turn and river when one player still needs a button.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Squid Game Bet Toy">
-<meta property="og:description" content="River bets in the squid game: what a bet of the same size does to bluffing and calling when one player still needs a button.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e1116'/%3E%3Crect x='7' y='7' width='18' height='18' rx='5' fill='%2334d399'/%3E%3C/svg%3E">
+<meta property="og:description" content="Bets in the squid game: what the usual bet sizes are worth on the flop, turn and river when one player still needs a button.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffe45c'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%2316181a'/%3E%3C/svg%3E">
 <style>
 /* Defaults the page expects from its host. */
 :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -19,263 +19,247 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <title>Squid Game Bet Toy</title>
-<link rel="preconnect" href="https://api.fontshare.com">
-<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap">
-<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
 <style>
-/* Layout: the Squid reference-card look. A header with the game badge, two views behind tabs (Three streets,
-   River toy game), each a rail beside one column. Grey is regular poker; emerald, the classic game's colour,
-   is the player without a button. One dark theme by choice. */
+/* Layout: a white page set like a short paper. One typeface (Archivo), black ink, hairline rules, one blue for
+   the player without a button, and a yellow marker on what was picked. The table has its caption above and its
+   notes below, and so does each figure. Two views behind tabs, each a column of settings beside the text.
+   One light theme by choice. */
 :root {
-  --bg: #0e1116;
-  --panel: #151a21;
-  --panel-2: #1f2630;
-  --ink: #e9edf2;
-  --ink-2: #b3bcc7;
-  --mute: #78859a;
-  --line: rgba(255, 255, 255, 0.09);
-  --line-strong: rgba(255, 255, 255, 0.24);
-  --regular: #97a3b6;
-  --value: #34d399;
-  --on-value: #04241a;
-  --display: "Clash Display", "Space Grotesk", "Segoe UI", system-ui, sans-serif;
-  --sans: "General Sans", "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  color-scheme: dark;
+  --paper: #ffffff;
+  --ink: #16181a;
+  --ink-2: #2b2f33;
+  --mute: #5b6066;
+  --rule: #d5d8db;
+  --soft: #f3f4f6;
+  --regular: #8a9099;
+  --accent: #1f4fd8;
+  --mark: #ffe45c;
+  --sans: Archivo, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+body { background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
 .page {
-  max-width: 1180px; margin: 0 auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 30px 60px;
+  max-width: 1120px; margin: 0 auto;
+  padding-left: max(18px, env(safe-area-inset-left, 0px));
+  padding-right: max(18px, env(safe-area-inset-right, 0px));
+  padding-block: 36px 72px;
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px;
 }
 h1, h2, h3, p, figure, dl, dd { margin: 0; }
 main { min-width: 0; }
-.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .small { font-size: 0.875rem; color: var(--mute); }
-.prose { max-width: 44rem; color: var(--ink-2); }
-.prose strong, .prose b { color: var(--ink); font-weight: 600; }
+.prose { max-width: 42rem; color: var(--ink-2); }
+.prose strong, .prose b { color: var(--ink); font-weight: 700; }
+.cap { max-width: 42rem; color: var(--ink); }
+.cap b { font-weight: 700; }
+.note { max-width: 42rem; font-size: 0.875rem; line-height: 1.5; color: var(--mute); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.head { display: grid; gap: 14px; min-width: 0; }
-.head-top { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
-h1 { font-family: var(--display); font-weight: 600; font-size: clamp(1.9rem, 5.2vw, 2.7rem); line-height: 1.05; word-spacing: 0.08em; text-wrap: balance; }
-h1 span, h1 em { white-space: nowrap; }
-h1 em { font-style: normal; color: var(--value); }
-.badge {
-  display: inline-flex; align-items: baseline; gap: 9px; padding: 8px 16px 8px 12px; border-radius: 10px;
-  background: var(--value); color: var(--on-value); font-family: var(--display); font-weight: 700; font-size: 1.3rem; line-height: 1; white-space: nowrap;
-}
-.badge b { font-family: var(--mono); font-size: 1.6rem; font-weight: 700; }
-.sub { max-width: 54rem; font-size: 1.0625rem; color: var(--ink-2); }
-.sub strong { color: var(--ink); font-weight: 600; }
-
-.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; min-width: 0; }
-.tabs { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
-.tabs button { font: inherit; font-weight: 600; line-height: 1.2; padding: 9px 20px; border: 0; border-radius: 9px; background: transparent; color: var(--mute); cursor: pointer; }
-.tabs button[aria-selected="true"] { background: var(--panel-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
-.game { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; font-size: 0.9375rem; color: var(--ink-2); }
+.head { display: grid; gap: 12px; min-width: 0; }
+h1 { font-weight: 800; font-size: clamp(2rem, 6vw, 2.9rem); line-height: 1.03; letter-spacing: -0.02em; text-wrap: balance; }
+.sub { max-width: 46rem; font-size: 1.0625rem; color: var(--ink-2); }
+.hl { background: var(--mark); color: var(--ink); padding: 1px 4px; border-radius: 2px; font-weight: 700; white-space: nowrap; }
+.game { display: flex; align-items: center; gap: 8px 22px; flex-wrap: wrap; font-size: 0.9375rem; color: var(--ink-2); }
 .field { display: inline-flex; align-items: center; gap: 8px; }
-.game input {
-  font-family: var(--mono); font-size: 0.9375rem; font-weight: 500; width: 5.25rem; padding: 7px 8px; text-align: right;
-  border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink);
+.game input, .fields input {
+  font: inherit; font-size: 0.9375rem; font-weight: 600; color: var(--ink); width: 5.25rem; padding: 6px 8px; text-align: right;
+  border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; background: var(--soft);
 }
 
-.view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 40px; min-width: 0; }
+.bar { display: flex; min-width: 0; border-bottom: 2px solid var(--ink); }
+.tabs { display: flex; gap: 24px; }
+.tabs button { font: inherit; font-weight: 500; line-height: 1.2; min-height: 44px; padding: 0; border: 0; border-bottom: 4px solid transparent; background: none; color: var(--mute); cursor: pointer; }
+.tabs button[aria-selected="true"] { font-weight: 700; color: var(--ink); border-bottom-color: var(--ink); }
+
+.view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px 48px; min-width: 0; padding-top: 6px; }
 .practice .rail { order: 2; }
-.rail { display: grid; gap: 22px; align-content: start; align-self: start; min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
-.ctl { display: grid; gap: 9px; min-width: 0; }
+.rail { display: grid; gap: 18px; align-content: start; align-self: start; min-width: 0; }
+.ctl { display: grid; gap: 8px; min-width: 0; }
 .ctl-top { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
 .ctl label, .ctl .lab { font-weight: 600; }
-.ctl output { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 700; }
-input[type="range"] { width: 100%; margin: 0; height: 28px; accent-color: var(--value); }
+input[type="range"] { width: 100%; margin: 0; height: 28px; accent-color: var(--accent); }
+.fields { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; font-size: 0.9375rem; color: var(--ink-2); }
+.fields input { width: 6.5rem; }
 .presets { display: flex; flex-wrap: wrap; gap: 6px; }
 .presets button {
-  font: inherit; font-size: 0.9375rem; font-weight: 500; line-height: 1.2; padding: 7px 10px; min-width: 42px;
-  border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); color: var(--ink); cursor: pointer;
+  font: inherit; font-size: 0.9375rem; font-weight: 600; line-height: 1.2; min-width: 44px; min-height: 40px; padding: 7px 12px;
+  border: 1.5px solid var(--ink); border-radius: 3px; background: var(--paper); color: var(--ink); cursor: pointer;
 }
-.presets button[aria-pressed="true"] { background: var(--value); border-color: transparent; color: var(--on-value); font-weight: 600; }
+.mode { display: flex; align-items: center; gap: 0 14px; flex-wrap: wrap; font-size: 0.9375rem; color: var(--mute); }
+.toggle { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.toggle button { font: inherit; font-weight: 500; line-height: 1.2; min-height: 44px; padding: 0; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--mute); cursor: pointer; }
+.toggle button[aria-pressed="true"] { font-weight: 700; color: var(--ink); border-bottom-color: var(--accent); }
 .pips { display: flex; align-items: flex-start; gap: 6px; }
-.pip { flex: 1 1 0; min-width: 0; max-width: 30px; aspect-ratio: 1 / 1; padding: 0; border-radius: 25%; border: 1.5px solid var(--line-strong); background: transparent; cursor: pointer; }
-.pip.on { background: var(--value); border-color: transparent; }
-.pip-cap { font-size: 0.9375rem; color: var(--ink-2); }
-button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-button:disabled, input:disabled { opacity: 0.45; cursor: default; }
-.key { display: grid; gap: 4px; font-size: 0.9375rem; color: var(--regular); padding-top: 14px; border-top: 1px solid var(--line); }
-.key span::before { content: ""; display: inline-block; width: 18px; height: 3px; border-radius: 2px; margin-right: 8px; vertical-align: middle; background: var(--regular); }
-.key .k-acc { color: var(--value); }
-.key .k-acc::before { background: var(--value); }
+.pip { flex: 1 1 0; min-width: 0; max-width: 32px; aspect-ratio: 1 / 1; padding: 0; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); cursor: pointer; }
+.pip.on { background: var(--ink); }
+.pip-cap { font-size: 0.9375rem; color: var(--mute); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled, input:disabled { opacity: 0.4; cursor: default; }
 
-.main { display: grid; gap: 48px; min-width: 0; }
-.main > section { display: grid; gap: 16px; min-width: 0; }
-h2 { font-family: var(--display); font-weight: 600; font-size: 1.5rem; line-height: 1.15; letter-spacing: 0.01em; word-spacing: 0.1em; text-wrap: balance; }
-h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-height: 1.3; }
+.main { display: grid; gap: 46px; min-width: 0; }
+.main > section { display: grid; gap: 14px; min-width: 0; }
+h2 { font-weight: 700; font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
+h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
 
-.pot { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; }
-.t { flex: 1 1 150px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
-.t small { display: block; font-size: 0.84rem; line-height: 1.25; color: var(--mute); }
-.t b { display: block; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.55rem; line-height: 1; font-weight: 700; }
-.t.swing { border-color: var(--value); }
-.t.swing b { color: var(--value); }
-.t.ask { border-style: dashed; border-color: var(--line-strong); }
-.t.ask b { color: var(--mute); }
-.op { align-self: center; font-size: 1.4rem; font-weight: 600; color: var(--mute); }
-.bars { display: grid; gap: 10px; }
+/* A sum set out in a column: figures right-aligned, a rule above the total, each with its label beside it. */
+.pot { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: baseline; row-gap: 3px; max-width: 36rem; }
+.t { display: contents; }
+.t b { grid-column: 2; padding: 2px 10px; text-align: right; font-size: 1.5rem; line-height: 1.2; font-weight: 700; }
+.t small { grid-column: 3; padding: 2px 0 2px 12px; font-size: 0.875rem; line-height: 1.3; color: var(--mute); }
+.op { grid-column: 1; padding: 2px 0; font-size: 1.3rem; line-height: 1.2; font-weight: 500; color: var(--mute); }
+.pot > .t:nth-child(1) > * { grid-row: 1; }
+.pot > .op:nth-child(2), .pot > .t:nth-child(3) > * { grid-row: 2; }
+.pot > .op:nth-child(4), .pot > .t:nth-child(5) > * { grid-row: 3; }
+.pot > .op:nth-child(4), .pot > .t:nth-child(5) > b { border-top: 1.5px solid var(--ink); padding-top: 5px; }
+.t.swing b { color: var(--accent); }
+.t.sum b { background: var(--mark); }
+.t.ask b { color: var(--regular); background: none; }
+
+/* Two pots to the same scale, each with its amount at the end of the bar. */
+.bars { display: grid; gap: 8px; max-width: 42rem; }
 .bar-row { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); gap: 4px 12px; align-items: center; font-size: 0.9375rem; color: var(--ink-2); }
-.barline { display: flex; height: 14px; }
-.barline span { display: block; height: 100%; }
-.seg-chips { background: var(--regular); border-radius: 4px 0 0 4px; }
-.seg-chips.only { border-radius: 4px; }
-.seg-swing { background: var(--value); border-radius: 0 4px 4px 0; }
+.barline { display: flex; align-items: center; min-width: 0; }
+.barline span { flex: 0 1 auto; display: block; height: 12px; }
+.barline b { flex: none; margin-left: 8px; font-size: 0.9375rem; font-weight: 600; line-height: 1; color: var(--ink); white-space: nowrap; }
+.seg-chips { background: var(--regular); }
+.seg-swing { background: var(--accent); }
 
-.panel { display: grid; gap: 4px; align-content: start; min-width: 0; padding: 16px 18px 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
-.who { display: flex; align-items: center; gap: 9px; }
-.who h3 { font-size: 1rem; }
-.rows { margin-top: 10px; display: grid; }
-.row { display: grid; gap: 3px; padding: 11px 0; border-top: 1px solid var(--line); }
-.row dt { color: var(--ink-2); font-size: 0.9375rem; }
-.row dd { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.row dd b { font-size: 1.3rem; font-weight: 700; color: var(--value); }
+.tbl-wide { overflow-x: auto; }
+.sizes { border-collapse: collapse; width: 100%; max-width: 46rem; }
+.sizes th { text-align: left; font-weight: 700; }
+.sizes thead th { vertical-align: bottom; padding: 0 8px 7px; border-bottom: 2px solid var(--ink); }
+.sizes thead th:first-child { padding-left: 0; }
+.sizes thead th b { display: block; font-size: 1rem; }
+.sizes thead th small { display: block; font-size: 0.8125rem; font-weight: 400; line-height: 1.3; color: var(--mute); }
+.sizes thead th small.acc { color: var(--accent); }
+.sizes tbody th { padding: 0 10px 0 0; white-space: nowrap; vertical-align: middle; border-bottom: 1px solid var(--rule); }
+.sizes tbody th b { font-size: 1rem; }
+.sizes tbody th small { display: block; font-size: 0.8125rem; font-weight: 400; color: var(--mute); }
+.sizes td { padding: 0; border-bottom: 1px solid var(--rule); }
+.cell { display: grid; align-content: center; gap: 1px; width: 100%; min-height: 3.5rem; padding: 7px 8px; border: 0; border-radius: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.cell:hover { background: var(--soft); }
+.cell[aria-pressed="true"], .cell[aria-pressed="true"]:hover { background: var(--mark); }
+.cell.off, .cell.off:hover { background: none; cursor: default; }
+.cell .pc { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; font-size: 0.875rem; font-weight: 500; color: var(--mute); }
+.cell .pc b { font-size: 1.125rem; font-weight: 700; color: var(--ink); }
+.cell .usd { font-size: 0.8125rem; font-weight: 500; color: var(--mute); }
+.cell[aria-pressed="true"] .pc, .cell[aria-pressed="true"] .usd { color: var(--ink-2); }
+
+/* Figures: a numbered caption, the drawing, then its notes. No box around any of it. */
+.charts { display: grid; gap: 40px; max-width: 42rem; }
+.fig { display: grid; gap: 10px; min-width: 0; }
+.plot { min-width: 0; }
+.plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+.plot .axis { stroke: var(--regular); stroke-width: 1; fill: none; }
+.plot .zero { stroke: var(--rule); stroke-width: 1; fill: none; }
+.plot .ln { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.plot .ln.thin { stroke: var(--regular); stroke-width: 1; }
+.plot .ln.thin.faint { stroke: #c2c6cb; }
+.plot .ln.main { stroke: var(--ink); stroke-width: 1.5; }
+.plot .lead { stroke: var(--regular); stroke-width: 0.75; fill: none; }
+.plot .dot { fill: var(--ink); }
+.plot .dot.focal { fill: var(--accent); }
+.plot .dot.you { fill: var(--ink); }
+.plot .ring { fill: var(--paper); stroke-width: 1.75; }
+.plot .ring.acc { stroke: var(--accent); }
+.plot .band { fill: var(--accent); opacity: 0.12; }
+.plot .tick { stroke: var(--regular); stroke-width: 2; }
+.plot text { font-family: var(--sans); font-size: 12px; font-weight: 400; fill: var(--mute); font-variant-numeric: tabular-nums; }
+.plot text.at { font-size: 13px; font-weight: 500; fill: var(--ink-2); }
+.plot text.ylab { font-size: 12.5px; font-weight: 500; fill: var(--ink-2); }
+.plot text.lab, .plot text.val { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+.plot text.lab { font-size: 13px; fill: var(--mute); }
+.plot text.lab.main { fill: var(--ink); font-weight: 600; }
+.plot text.lab.acc { fill: var(--accent); font-weight: 700; }
+.plot text.val { font-size: 13px; font-weight: 600; fill: var(--ink); }
+.plot text.val.focal { font-size: 16px; font-weight: 700; fill: var(--accent); }
+
+.streets3 { display: grid; gap: 22px 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.panel { display: grid; gap: 2px; align-content: start; min-width: 0; padding-top: 10px; border-top: 2px solid var(--ink); }
+.who { display: flex; align-items: baseline; gap: 8px; }
+.who h3 { font-size: 1.0625rem; }
+.tag { font-size: 0.9375rem; font-weight: 500; color: var(--mute); }
+.rows { margin-top: 6px; display: grid; }
+.row { display: grid; gap: 2px; padding: 9px 0; border-top: 1px solid var(--rule); }
+.row dt { color: var(--mute); font-size: 0.875rem; }
+.row dd b { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
 .row dd b.flat { color: var(--ink); }
 .row dd .was, .row dd .rel { font-size: 0.9375rem; font-weight: 500; }
 .row dd .was { color: var(--mute); }
-.row dd .rel { color: var(--value); }
-.row dd .same { font-family: var(--sans); font-size: 0.875rem; color: var(--mute); }
+.row dd .rel { color: var(--accent); }
+.row dd .same { font-size: 0.875rem; color: var(--mute); }
 .row .barline { margin-top: 6px; }
+.row .barline span { flex: none; height: 8px; }
 
-.plot { min-width: 0; }
-.plot svg { display: block; width: 100%; height: auto; }
-.plot .axis { stroke: var(--mute); stroke-width: 1; fill: none; }
-.plot .zero { stroke: var(--line-strong); stroke-width: 1; fill: none; }
-.plot .ln { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.plot .ln.thin { stroke: var(--regular); stroke-width: 1; opacity: 0.6; }
-.plot .ln.acc { stroke: var(--value); }
-.plot .dot.acc { fill: var(--value); }
-.plot text.at { font-family: var(--sans); font-size: 13px; font-weight: 500; fill: var(--ink-2); }
-.plot text.val.acc { fill: var(--value); }
-.charts { display: grid; gap: 34px 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
-.fig { display: grid; gap: 8px; min-width: 0; align-content: start; }
-.fig figcaption { display: grid; gap: 2px; }
-.plot .dot.you { fill: var(--ink); }
-.plot .ring { fill: var(--bg); stroke-width: 1.75; }
-.plot .ring.acc { stroke: var(--value); }
-.plot .band { fill: var(--value); opacity: 0.16; }
-.plot .tick { stroke: var(--regular); stroke-width: 2.5; stroke-linecap: round; }
-.plot text { font-family: var(--mono); font-size: 12px; font-weight: 500; fill: var(--mute); }
-.plot text.lab, .plot text.val { paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
-.plot text.lab { font-family: var(--sans); font-size: 14px; font-weight: 500; fill: var(--regular); }
-.plot text.lab.acc { fill: var(--value); font-weight: 600; }
-.plot text.val { font-size: 14px; font-weight: 700; fill: var(--ink); }
+.notes { margin: 0; padding: 0 0 0 1.15rem; display: grid; gap: 6px; max-width: 42rem; color: var(--ink-2); }
+.read { display: grid; gap: 6px; max-width: 42rem; padding: 12px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: 0.9375rem; }
+.read b { color: var(--ink); font-weight: 700; }
 
-.notes { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; max-width: 44rem; color: var(--ink-2); }
-.notes li { position: relative; padding-left: 22px; }
-.notes li::before { content: ""; position: absolute; left: 4px; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: var(--mute); }
-.read { display: grid; gap: 6px; max-width: 44rem; padding: 14px 16px; border-radius: 12px; background: var(--panel); color: var(--ink-2); font-size: 0.9375rem; }
-.read b { color: var(--ink); font-weight: 600; }
-
-/* Three streets: named bets in a table of buttons, then one panel per street for the line that was picked. */
-.fields { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; font-size: 0.9375rem; color: var(--ink-2); }
-.fields input {
-  font-family: var(--mono); font-size: 0.9375rem; font-weight: 500; width: 6.5rem; padding: 7px 8px; text-align: right;
-  border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink);
-}
-.mode { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; font-size: 0.9375rem; color: var(--ink-2); }
-.tbl-wide { overflow-x: auto; }
-.sizes { border-collapse: collapse; width: 100%; max-width: 46rem; }
-.sizes th { text-align: left; font-weight: 600; }
-.sizes thead th { vertical-align: bottom; padding: 0 3px 6px; }
-.sizes thead th b { display: block; font-family: var(--display); font-size: 1.15rem; font-weight: 600; }
-.sizes thead th small { display: block; font-size: 0.8rem; font-weight: 400; line-height: 1.3; color: var(--mute); }
-.sizes thead th small.acc { color: var(--value); }
-.sizes tbody th { padding: 3px 10px 3px 0; white-space: nowrap; vertical-align: middle; }
-.sizes tbody th b { font-family: var(--mono); font-size: 1rem; font-weight: 700; }
-.sizes tbody th small { display: block; font-size: 0.78rem; font-weight: 400; color: var(--mute); }
-.sizes td { padding: 3px; }
-.cell { display: grid; gap: 2px; width: 100%; min-height: 3.35rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.cell[aria-pressed="true"] { background: var(--panel-2); border-color: var(--ink); }
-.cell.off { border-style: dashed; background: transparent; }
-.cell .pc { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 0.84rem; font-weight: 500; color: var(--mute); }
-.cell .pc b { font-size: 1.1rem; font-weight: 700; color: var(--value); }
-.cell .usd { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 0.8rem; font-weight: 500; color: var(--ink-2); }
-.cell .usd .was { color: var(--mute); }
-.streets3 { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
-.tag { font-family: var(--mono); font-size: 0.875rem; font-weight: 700; line-height: 1.2; padding: 3px 8px; border-radius: 6px; background: var(--panel-2); color: var(--ink); }
-
-/* River toy game: the session in the rail, one hand laid out like a reference card. */
+/* River toy game: the session beside one hand. */
 .score { display: grid; }
-.score div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+.score div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; border-top: 1px solid var(--rule); }
 .score div:first-child { border-top: 0; padding-top: 0; }
 .score dt { color: var(--ink-2); font-size: 0.9375rem; }
-.score dd { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.15rem; }
-.score dd.none { font-family: var(--sans); font-weight: 400; font-size: 0.875rem; color: var(--mute); }
-.ref { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 0.9375rem; color: var(--ink-2); padding-top: 14px; border-top: 1px solid var(--line); }
+.score dd { font-weight: 700; font-size: 1.0625rem; }
+.score dd.none { font-weight: 400; font-size: 0.875rem; color: var(--mute); }
+.ref { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 0.9375rem; color: var(--ink-2); padding-top: 12px; border-top: 1px solid var(--rule); }
 .ref b { color: var(--ink); font-weight: 700; white-space: nowrap; }
-.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
-.switch i { flex: none; position: relative; width: 40px; height: 24px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--panel-2); }
-.switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--mute); transition: transform 0.15s; }
-.switch[aria-checked="true"] i { background: var(--value); border-color: transparent; }
-.switch[aria-checked="true"] i::after { transform: translateX(16px); background: var(--on-value); }
-.ghost { justify-self: start; font: inherit; font-size: 0.9375rem; font-weight: 500; line-height: 1.2; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink-2); cursor: pointer; }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 40px; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.switch i { flex: none; position: relative; width: 40px; height: 24px; border-radius: 12px; border: 1.5px solid var(--ink); background: var(--paper); }
+.switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 15px; height: 15px; border-radius: 50%; background: var(--ink); transition: transform 0.15s; }
+.switch[aria-checked="true"] i { background: var(--accent); border-color: var(--accent); }
+.switch[aria-checked="true"] i::after { transform: translateX(16px); background: var(--paper); }
+.ghost { justify-self: start; font: inherit; font-size: 0.9375rem; font-weight: 600; line-height: 1.2; min-height: 40px; padding: 7px 12px; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--paper); color: var(--ink); cursor: pointer; }
 
-.hand { display: grid; gap: 18px; min-width: 0; max-width: 46rem; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.hand { display: grid; gap: 18px; min-width: 0; max-width: 44rem; padding-top: 14px; border-top: 2px solid var(--ink); }
 .hand-top { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; }
-.hand-top b { font-weight: 600; }
+.hand-top b { font-weight: 700; }
 .seats { display: flex; align-items: flex-start; gap: 8px; }
-.seat { flex: 1 1 0; min-width: 0; max-width: 44px; display: grid; gap: 8px; justify-items: center; }
-.seat i { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 25%; border: 1.5px solid var(--line-strong); }
-.seat.on i { background: var(--value); border-color: transparent; }
-.seat.in i { outline: 2px solid var(--ink); outline-offset: 2px; }
-.seat small { min-height: 0.8rem; font-size: 0.8rem; font-weight: 600; line-height: 1; color: var(--ink); white-space: nowrap; }
+.seat { flex: 1 1 0; min-width: 0; max-width: 40px; display: grid; gap: 8px; justify-items: center; }
+.seat i { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); }
+.seat.on i { background: var(--ink); }
+.seat.in i { outline: 3px solid var(--mark); outline-offset: 2px; }
+.seat small { min-height: 0.8rem; font-size: 0.8125rem; font-weight: 700; line-height: 1; color: var(--ink); white-space: nowrap; }
 .status { display: flex; flex-wrap: wrap; gap: 6px 22px; font-weight: 600; }
 .status span { display: inline-flex; align-items: center; gap: 8px; }
-.status i { flex: none; display: block; width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid var(--line-strong); }
-.status i.on { background: var(--value); border-color: transparent; }
-.hand .t, .hand .read { background: var(--bg); }
+.status i { flex: none; display: block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); }
+.status i.on { background: var(--ink); }
 .hand .read { max-width: none; }
-.sizing { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
-.sizing label { font-weight: 600; }
-.sizing output { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.55rem; line-height: 1; }
-.bet-sub { font-size: 0.9375rem; color: var(--ink-2); }
+.sizing { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.sizing label { font-weight: 700; }
+.sizing output { font-weight: 800; font-size: 1.7rem; line-height: 1; }
+.bet-sub { font-size: 0.9375rem; color: var(--mute); }
 .sizing-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; }
-.go { font: inherit; font-weight: 600; line-height: 1.2; padding: 11px 22px; border: 0; border-radius: 10px; background: var(--value); color: var(--on-value); cursor: pointer; }
-.result { display: grid; gap: 14px; padding-top: 18px; border-top: 1px solid var(--line); animation: reveal 0.22s ease-out; }
+.go { font: inherit; font-weight: 700; line-height: 1.2; min-height: 44px; padding: 11px 24px; border: 0; border-radius: 3px; background: var(--ink); color: var(--paper); cursor: pointer; }
+.result { display: grid; gap: 14px; padding-top: 16px; border-top: 1px solid var(--rule); animation: reveal 0.22s ease-out; }
 @keyframes reveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .verdict { display: flex; align-items: baseline; gap: 4px 14px; flex-wrap: wrap; }
-.verdict b { font-family: var(--display); font-weight: 600; font-size: 1.75rem; line-height: 1.1; word-spacing: 0.08em; }
-.verdict b.hit { color: var(--value); }
-.verdict span { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 500; color: var(--ink-2); }
-.hand .plot .ring { fill: var(--panel); }
-.hand .plot text.lab, .hand .plot text.val { stroke: var(--panel); }
+.verdict b { font-weight: 800; font-size: 1.75rem; line-height: 1.1; letter-spacing: -0.01em; }
+.verdict b.hit { color: var(--accent); }
+.verdict span { font-weight: 500; color: var(--mute); }
 @media (prefers-reduced-motion: reduce) {
   .result { animation: none; }
   .switch i::after { transition: none; }
 }
 
 @media (max-width: 620px) {
-  .tabs button { padding: 9px 14px; }
-  .pot { flex-direction: column; gap: 6px; }
-  .op { display: none; }
-  .t { flex: none; flex-direction: row; align-items: baseline; gap: 12px; }
-  .t b { white-space: nowrap; }
+  .tabs { gap: 18px; }
+  .toggle { display: contents; }
   .bar-row { grid-template-columns: minmax(0, 1fr); }
   .sizes tbody th { padding-right: 6px; }
   .sizes tbody th small { display: none; }
-  .sizes td { padding: 2px; }
   .cell { padding: 7px 6px; }
   .cell .usd .was { display: none; }
   .sizing-row .go { flex: 1 1 100%; }
   .result .go { width: 100%; }
 }
 @media (min-width: 1000px) {
-  .view { grid-template-columns: 300px minmax(0, 1fr); }
+  .view { grid-template-columns: 270px minmax(0, 1fr); }
   .rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 18px); }
   .practice .rail { order: 0; }
 }
@@ -284,21 +268,18 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-heig
 <body>
 <div class="page">
   <header class="head">
-    <div class="head-top">
-      <h1><span>Squid Game</span> <span>Bet Toy</span> <em>&middot; classic</em></h1>
-      <div class="badge"><b id="badge-bill"></b> penalty</div>
+    <h1>Squid Game Bet Toy</h1>
+    <p class="sub"><span id="game-line"></span> <span class="hl"><span id="badge-bill"></span> penalty</span>. Winning a pot can also win you a button, so the same pot is worth more to the player who still needs one. Follow a bet over three streets, then try the river toy game.</p>
+    <div class="game" role="group" aria-label="Your table">
+      <span class="field"><label for="players">Players</label><input type="number" id="players" min="3" max="10" step="1" value="8" inputmode="numeric"></span>
+      <span class="field"><label for="bill">Penalty, $</label><input type="number" id="bill" min="1" step="10" value="450" inputmode="numeric"></span>
     </div>
-    <p class="sub"><strong id="game-line"></strong> In the squid game, winning a pot can also win you a button, so the same pot is worth more to the player who still needs one. Follow a bet over three streets, then try the river toy game.</p>
   </header>
 
   <div class="bar">
     <div class="tabs" id="tabs" role="tablist" aria-label="Three streets or the river toy game">
       <button type="button" role="tab" id="tab-streets" aria-controls="view-streets" aria-selected="true">Three streets</button>
       <button type="button" role="tab" id="tab-practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">River toy game</button>
-    </div>
-    <div class="game" role="group" aria-label="Your table">
-      <span class="field"><label for="players">Players</label><input type="number" id="players" min="3" max="10" step="1" value="8" inputmode="numeric"></span>
-      <span class="field"><label for="bill">Penalty, $</label><input type="number" id="bill" min="1" step="10" value="450" inputmode="numeric"></span>
     </div>
   </div>
 
@@ -316,10 +297,6 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-heig
           <div class="pips" id="pips" role="group" aria-labelledby="pips-lab"></div>
           <div class="pip-cap" id="pip-cap"></div>
         </div>
-        <div class="key">
-          <span>Regular poker</span>
-          <span class="k-acc">The player without a button</span>
-        </div>
       </aside>
 
       <div class="main">
@@ -330,42 +307,46 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-heig
             <span class="op" aria-hidden="true">+</span>
             <div class="t swing"><small>The swing, for the player without a button</small><b id="t-swing"></b></div>
             <span class="op" aria-hidden="true">=</span>
-            <div class="t"><small>The pot that player sees</small><b id="t-seen"></b></div>
+            <div class="t sum"><small>The pot that player sees</small><b id="t-seen"></b></div>
           </div>
-          <div class="bars" aria-hidden="true">
-            <div class="bar-row"><span>Without a button</span><div class="barline"><span class="seg-chips" id="seg-need-chips"></span><span class="seg-swing" id="seg-need-swing"></span></div></div>
-            <div class="bar-row"><span>With a button</span><div class="barline"><span class="seg-chips only" id="seg-safe-chips"></span></div></div>
+          <div class="bars">
+            <div class="bar-row"><span>Without a button</span><div class="barline"><span class="seg-chips" id="seg-need-chips" aria-hidden="true"></span><span class="seg-swing" id="seg-need-swing" aria-hidden="true"></span><b id="bar-need"></b></div></div>
+            <div class="bar-row"><span>With a button</span><div class="barline"><span class="seg-chips" id="seg-safe-chips" aria-hidden="true"></span><b id="bar-safe"></b></div></div>
           </div>
+          <p class="note" id="bars-note"></p>
           <p class="prose" id="swing-text"></p>
         </section>
 
         <section aria-labelledby="h-sizes">
           <h2 id="h-sizes">The usual bets on each street</h2>
           <div class="mode">
-            <span id="mode-lab">The table shows</span>
-            <div class="presets" role="group" aria-labelledby="mode-lab">
+            <span id="mode-lab">Show</span>
+            <div class="toggle" role="group" aria-labelledby="mode-lab">
               <button type="button" id="mode-equiv" aria-pressed="true">The equivalent bet</button>
               <button type="button" id="mode-like" aria-pressed="false">What a regular bet plays like</button>
             </div>
           </div>
           <p class="prose" id="s-intro"></p>
-          <div class="tbl-wide"><table class="sizes" id="s-table"></table></div>
-          <p class="small" id="s-note"></p>
+          <p class="cap" id="s-cap"></p>
+          <div class="tbl-wide"><table class="sizes" id="s-table" aria-labelledby="s-cap" aria-describedby="s-note"></table></div>
+          <p class="note" id="s-note"></p>
         </section>
 
         <section aria-labelledby="h-fade">
           <h2 id="h-fade">Where the swing matters most</h2>
-          <div class="charts">
+          <p class="prose" id="s-fade"></p>
+          <div class="charts" id="figs">
             <figure class="fig">
-              <figcaption><h3 id="c-size-title"></h3><span class="small" id="c-size-cap"></span></figcaption>
+              <figcaption class="cap"><b>Figure 1.</b> <span id="c-size-title"></span></figcaption>
               <div class="plot" id="chart-size"></div>
+              <p class="note" id="c-size-cap"></p>
             </figure>
             <figure class="fig">
-              <figcaption><h3>How far the frequencies move, if the regular bet is kept</h3><span class="small">Average over b25 to b100. Calls needed when that player bets, and bluffs into them when they call.</span></figcaption>
+              <figcaption class="cap"><b>Figure 2.</b> <span id="c-freq-title"></span></figcaption>
               <div class="plot" id="chart-freq"></div>
+              <p class="note" id="c-freq-cap"></p>
             </figure>
           </div>
-          <p class="prose" id="s-fade"></p>
         </section>
 
         <section aria-labelledby="h-line">
@@ -407,7 +388,7 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-heig
           <button type="button" class="switch" id="g-hint" role="switch" aria-checked="false"><span>Show their swing</span><i aria-hidden="true"></i></button>
           <p class="small">An easier game: their swing is worked out for you.</p>
         </div>
-        <div class="ref"><span>Paying the penalty against collecting a share</span><b class="mono" id="g-gap"></b></div>
+        <div class="ref"><span>Paying the penalty against collecting a share</span><b id="g-gap"></b></div>
         <button type="button" class="ghost" id="g-reset">Start over</button>
       </aside>
 
@@ -424,7 +405,7 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; line-heig
               <span class="op" aria-hidden="true">+</span>
               <div class="t swing" id="g-swing-t"><small>Their swing</small><b id="g-swing"></b></div>
               <span class="op" aria-hidden="true">=</span>
-              <div class="t" id="g-seen-t"><small>The pot they see</small><b id="g-seen"></b></div>
+              <div class="t sum" id="g-seen-t"><small>The pot they see</small><b id="g-seen"></b></div>
             </div>
             <p class="prose" id="g-range"></p>
             <div class="sizing">
@@ -614,12 +595,43 @@ function streetAverages(pot, stack, swing) {
   }
   return { sizes: sizes, avg: avg };
 }
+
+/* Two helpers for the figures, kept here with the model because they are plain arithmetic.
+   niceStep: a round tick step (1, 2 or 5 times a power of ten) no smaller than the one asked for. */
+function niceStep(raw) {
+  var p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10 + 1e-9)), f = raw / p;
+  return (f <= 1.0001 ? 1 : f <= 2.0001 ? 2 : f <= 5.0001 ? 5 : 10) * p;
+}
+/* Labels that would sit on top of each other are moved apart, by as little as will do, and kept between top and foot. */
+function spread(items, gap, top, foot) {
+  var blocks = [], out = [], i;
+  items.slice().sort(function (a, c) { return a.y - c.y; }).forEach(function (it) {
+    blocks.push({ sum: it.y, items: [it] });
+    while (blocks.length > 1) {
+      var q = blocks[blocks.length - 1], p = blocks[blocks.length - 2];
+      var pEnd = p.sum / p.items.length + (p.items.length - 1) * gap / 2, qStart = q.sum / q.items.length - (q.items.length - 1) * gap / 2;
+      if (qStart - pEnd >= gap - 1e-6) { break; }
+      p.sum += q.sum;
+      p.items = p.items.concat(q.items);
+      blocks.pop();
+    }
+  });
+  blocks.forEach(function (bk) {
+    var first = bk.sum / bk.items.length - (bk.items.length - 1) * gap / 2;
+    bk.items.forEach(function (it, k) { it.at = first + k * gap; out.push(it); });
+  });
+  if (!out.length) { return; }
+  out[0].at = Math.max(out[0].at, top);
+  for (i = 1; i < out.length; i++) { out[i].at = Math.max(out[i].at, out[i - 1].at + gap); }
+  out[out.length - 1].at = Math.min(out[out.length - 1].at, foot);
+  for (i = out.length - 2; i >= 0; i--) { out[i].at = Math.min(out[i].at, out[i + 1].at - gap); }
+}
 </script>
 
 <script>
 (function () {
   'use strict';
-  var MINUS = '−', ARROW = '→', DOT = ' · ';
+  var MINUS = '−', ARROW = '→', DOT = ', ';
   function $(id) { return document.getElementById(id); }
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
   function group(n) { return String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -627,10 +639,16 @@ function streetAverages(pot, stack, swing) {
   function money2(x) { var p = Math.abs(x).toFixed(2).split('.'); return '$' + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + p[1]; }
   function signed(x) { var r = Math.round(x); return r === 0 ? '$0' : (r > 0 ? '+' : MINUS) + '$' + group(r); }
   function pct1(x) { return (x * 100).toFixed(1) + '%'; }
-  function pct0(x) { return Math.round(x * 100) + '%'; }
+  function pct0(x) { var r = Math.round(x * 100); return (r < 0 ? MINUS : '') + group(r) + '%'; }
+  /* A change with its sign and one decimal, as the figures print it: +21.4%, −9.6%. Three figures and over lose the decimal. */
+  function pctSigned(x) {
+    var p = x * 100, a = Math.abs(p);
+    return (p >= 0.05 ? '+' : p <= -0.05 ? MINUS : '') + (a >= 99.95 ? group(a) : a.toFixed(1)) + '%';
+  }
+  function pctSize(x) { var a = Math.abs(x * 100); return (a >= 99.95 ? group(a) : a.toFixed(1)) + '%'; }
   function rel(base, next) {
     var d = (next / base - 1) * 100, r = Math.round(d);
-    var body = r === 0 ? Math.abs(d).toFixed(1) : String(Math.abs(r));
+    var body = r === 0 ? Math.abs(d).toFixed(1) : group(r);
     return (d > 0 ? '+' : MINUS) + body + '%';
   }
   function change(baseText, nextText, changed, relText) {
@@ -641,7 +659,7 @@ function streetAverages(pot, stack, swing) {
   var state = { players: 8, bill: 450, needing: 4 };
   var builtFor = 0;
 
-  /* One square per player, as on the reference cards: filled is safe, outlined still needs a button. */
+  /* One disc per player: filled has a button, open still needs one. */
   function buildPips() {
     var html = '';
     for (var k = 1; k <= state.players; k++) {
@@ -666,7 +684,7 @@ function streetAverages(pot, stack, swing) {
     var safe = state.players - state.needing;
 
     $('badge-bill').textContent = money(state.bill);
-    $('game-line').textContent = state.players + ' players' + DOT + (state.players - 1) + ' buttons, one each' + DOT + 'the last player without one pays a ' + money(state.bill) + ' penalty.';
+    $('game-line').textContent = 'The classic squid game: ' + state.players + ' players, ' + (state.players - 1) + ' buttons, one each. The last player without one pays a';
     $('g-gap').textContent = money2(m.gap);
     Array.prototype.forEach.call(document.querySelectorAll('.pip'), function (el) {
       var k = Number(el.getAttribute('data-safe')), on = k <= safe;
@@ -711,12 +729,16 @@ function streetAverages(pot, stack, swing) {
     var panels = '';
 
     var seen = pot + S;
-    $('t-chips').textContent = money(pot);
+    $('t-chips').textContent = money2(pot);
     $('t-swing').textContent = money2(S);
     $('t-seen').textContent = money2(seen);
-    $('seg-need-chips').style.width = (pot / seen * 100) + '%';
-    $('seg-need-swing').style.width = (S / seen * 100) + '%';
-    $('seg-safe-chips').style.width = (pot / seen * 100) + '%';
+    /* Both bars are drawn to one scale. The longer one fills 78% of its row, which leaves room for the amount after it. */
+    $('seg-need-chips').style.width = (pot / seen * 78) + '%';
+    $('seg-need-swing').style.width = (S / seen * 78) + '%';
+    $('seg-safe-chips').style.width = (pot / seen * 78) + '%';
+    $('bar-need').textContent = money2(seen);
+    $('bar-safe').textContent = money2(pot);
+    $('bars-note').textContent = 'Grey is the chips in the pot. Blue is the swing, ' + pct1(S / seen) + ' of the pot that player sees on the flop.';
     $('swing-text').textContent = 'With ' + state.needing + ' of ' + state.players + ' players still needing a button, each of them has a 1 in ' + state.needing +
       ' chance of being the one who pays the ' + money(state.bill) + ' penalty. Winning this pot removes that chance, which is worth ' + money2(S) +
       '. It is the same amount on every street, so it is a big part of a small pot and a small part of a big one. A player who already has a button collects the same share whoever wins, so their pot is only the chips.';
@@ -726,9 +748,13 @@ function streetAverages(pot, stack, swing) {
     $('s-intro').textContent = like
       ? 'A regular bet is sized on the chips. The player without a button sees a bigger pot, so the same bet is a smaller share of it and plays like that smaller bet. Pick the bet that goes in on each street, and the next street\'s pot follows.'
       : 'Name a bet the way a solver does. Its equivalent is that same bet taken on the pot the player without a button sees: the chips plus the swing. Pick the bet that goes in on each street, and the next street\'s pot follows.';
-    $('s-note').textContent = 'b67 is 67% of the pot. 3e is the share that puts the stack in over three bets and 2e over two, so each is listed only where that many streets are still to come. With one street left the geometric bet is all in. ' + (like
-      ? 'Each cell gives the regular bet as a share of the chips, then as a share of the pot the player without a button sees, with the bet in dollars.'
-      : 'Each cell gives the bet as a share of the chips, regular first, then the equivalent in dollars. Under each street are the chips on the regular line and on the equivalent line.');
+    $('s-cap').innerHTML = '<b>Table 1.</b> ' + (like
+      ? 'The usual bets on each street, and the size each one plays like against the player without a button.'
+      : 'The usual bets on each street, and the equivalent bet against the player without a button.');
+    $('s-note').innerHTML = '<i>Notes:</i> b67 is a bet of 67% of the pot. 3e is the share that puts the stack in over three bets and 2e over two, so each is listed only where that many streets are still to come. With one street left the geometric bet is all in. ' + (like
+      ? 'Each cell gives the regular bet as a share of the chips, then as a share of the pot the player without a button sees, with the bet in dollars underneath.'
+      : 'Each cell gives the bet as a share of the chips, regular first and then the equivalent, with the dollars underneath. Under each street are the chips on the regular line and on the equivalent line.') +
+      ' The marked cells are the line you picked.';
 
     sm.streets.forEach(function (st, t) {
       var none = like ? st.regStack < 0.5 : (st.stack < 0.5 && st.regStack < 0.5);
@@ -806,36 +832,95 @@ function streetAverages(pot, stack, swing) {
     fade();
   }
 
-  /* A three-point chart: flop, turn, river. Thin grey lines for single sizes, accent lines with their values. */
-  function drawFade(host, spec) {
-    var W = Math.max(260, Math.round(host.clientWidth || 320)), H = 230, l = 16, r = 58, t = 28, b = 52;
-    var vals = [0];
-    spec.series.forEach(function (s) { s.values.forEach(function (v) { if (v !== null) { vals.push(v); } }); });
+  /* ---------- Figures ---------- */
+  /* Drawn to Tufte's rules, the way a careful paper draws them: no box and no gridlines, a value axis and a street
+     axis that each run only as far as the data, one thin grey line for each bet size and their average in ink.
+     Names and values sit on the data, so there is no legend. The flop value carries the one accent. */
+  /* spec: yTitle, aria, series [{ cls: 'thin' or 'main', label, values: one per street }]. Values are changes, 0.214 for +21.4%.
+     The axes are range frames: each line runs only as far as the data does, with ticks at round values. */
+  function drawFigure(host, spec) {
+    var W = Math.max(280, Math.round(host.clientWidth || 320)), tight = W < 480, beside = W >= 560, i;
+    var vals = [0], mainMin = 0, flopChars = 0;
+    spec.series.forEach(function (s) {
+      s.values.forEach(function (v) { if (v !== null) { vals.push(v); if (s.cls === 'main') { mainMin = Math.min(mainMin, v); } } });
+      if (s.cls === 'main' && s.values[0] !== null) { flopChars = Math.max(flopChars, pctSigned(s.values[0]).length); }
+    });
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
     if (hi - lo < 1e-9) { hi = lo + 0.01; }
-    function sx(i) { return l + (W - l - r) * i / 2; }
-    function sy(v) { return t + (hi - v) / (hi - lo) * (H - t - b); }
-    function n(v) { return Math.round(v * 10) / 10; }
-    var o = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + spec.aria + '">'];
-    o.push('<line class="zero" x1="' + l + '" y1="' + n(sy(0)) + '" x2="' + (W - r) + '" y2="' + n(sy(0)) + '"/>');
-    STREETS.forEach(function (name, i) {
-      o.push('<text class="at" x="' + n(sx(i)) + '" y="' + (H - 8) + '" text-anchor="' + (i === 0 ? 'start' : i === 2 ? 'end' : 'middle') + '">' + name + '</text>');
+    var step = niceStep((hi - lo) / 4.5), ticks = [];
+    for (i = Math.ceil(lo / step - 1e-6); i <= Math.floor(hi / step + 1e-6); i++) { ticks.push(i * step); }
+    var sp = step * 100, digits = sp >= 1 - 1e-9 ? 0 : Math.min(3, Math.ceil(-Math.log(sp) / Math.LN10 - 1e-9));
+    var tickText = ticks.map(function (v) {
+      var p = v * 100, a = Math.abs(p);
+      return a < 1e-9 ? '0%' : (p > 0 ? '+' : MINUS) + (a >= 1000 ? group(a) : a.toFixed(digits)) + '%';
     });
+    var l = Math.round(16 + 6.9 * Math.max.apply(null, tickText.map(function (s) { return s.length; })));
+
+    /* Each named line is labelled at its right-hand end. The average carries its last value there; on a wide figure the sizes do too. */
+    var ends = [];
+    spec.series.forEach(function (s) {
+      s.last = -1;
+      s.values.forEach(function (v, k) { if (v !== null) { s.last = k; } });
+      if (!s.label || s.last < 0) { return; }
+      var main = s.cls === 'main';
+      ends.push({ s: s, main: main, text: s.label + (main || !tight ? ' ' + pctSigned(s.values[s.last]) : '') });
+    });
+    var r = 24;
+    ends.forEach(function (e) { r = Math.max(r, Math.round(18 + e.text.length * (e.main ? 7.8 : 7.1))); });
+
+    /* On a wide figure the flop value sits to the left of its point, clear of every line, so the flop starts further in.
+       On a narrow one it goes above a positive point and under a negative one, and the frame leaves room for it. */
+    var t = beside ? 36 : 46, plotH = tight ? 190 : 214;
+    var gap = lo < -1e-9 ? (!beside && mainMin < 0 ? 30 : 12) : 0;   /* the street axis sits at zero, or clear below the lowest value */
+    var yx = Math.round(t + plotH + gap) + 0.5, H = Math.round(yx + 28);
+    var x1 = W - r, x0 = l + (beside ? Math.round(24 + flopChars * 9.8) : Math.max(14, Math.min(30, (x1 - l) * 0.08)));
+    function sx(k) { return x0 + (x1 - x0) * k / 2; }
+    function sy(v) { return t + (hi - v) / (hi - lo) * plotH; }
+    function n(v) { return Math.round(v * 10) / 10; }
+    function px(v) { return Math.round(v) + 0.5; }   /* hairlines land on whole pixels */
+    var xa = px(l);
+    var o = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + spec.aria + '">'];
+    o.push('<text class="ylab" x="0" y="11">' + spec.yTitle + '</text>');
+    if (lo < -1e-9) { o.push('<line class="zero" x1="' + xa + '" y1="' + px(sy(0)) + '" x2="' + n(x1) + '" y2="' + px(sy(0)) + '"/>'); }
+    o.push('<line class="axis" x1="' + xa + '" y1="' + px(sy(hi)) + '" x2="' + xa + '" y2="' + px(sy(lo)) + '"/>');
+    ticks.forEach(function (v, k) {
+      var y = px(sy(v));
+      o.push('<line class="axis" x1="' + (xa - 4) + '" y1="' + y + '" x2="' + xa + '" y2="' + y + '"/>');
+      o.push('<text x="' + (xa - 8) + '" y="' + (y + 4) + '" text-anchor="end">' + tickText[k] + '</text>');
+    });
+    o.push('<line class="axis" x1="' + px(sx(0)) + '" y1="' + yx + '" x2="' + px(sx(2)) + '" y2="' + yx + '"/>');
+    STREETS.forEach(function (name, k) {
+      o.push('<line class="axis" x1="' + px(sx(k)) + '" y1="' + yx + '" x2="' + px(sx(k)) + '" y2="' + (yx + 4) + '"/>');
+      o.push('<text class="at" x="' + n(sx(k)) + '" y="' + (yx + 19.5) + '" text-anchor="middle">' + name + '</text>');
+    });
+
     spec.series.forEach(function (s) {
       var pts = [];
-      s.values.forEach(function (v, i) { if (v !== null) { pts.push(n(sx(i)) + ',' + n(sy(v))); } });
-      if (pts.length > 1) { o.push('<polyline class="ln ' + s.cls + '" points="' + pts.join(' ') + '"/>'); }
+      s.values.forEach(function (v, k) { if (v !== null) { pts.push(n(sx(k)) + ',' + n(sy(v))); } });
+      if (pts.length > 1) { o.push('<polyline class="ln ' + s.cls + (s.cls === 'thin' && !s.label ? ' faint' : '') + '" points="' + pts.join(' ') + '"/>'); }
     });
+
+    ends.forEach(function (e) { e.y = sy(e.s.values[e.s.last]); });
+    spread(ends, 16, t - 2, yx + 4);
+    ends.forEach(function (e) {
+      var xe = sx(e.s.last);
+      if (Math.abs(e.at - e.y) > 2.5) { o.push('<polyline class="lead" points="' + n(xe + 5) + ',' + n(e.y) + ' ' + n(xe + 11) + ',' + n(e.at) + '"/>'); }
+      o.push('<text class="lab' + (e.main ? ' main' : '') + '" x="' + n(xe + 14) + '" y="' + n(e.at + 4.5) + '">' + e.text + '</text>');
+    });
+
     spec.series.forEach(function (s) {
-      if (s.cls === 'thin') { return; }
-      var last = -1;
-      s.values.forEach(function (v, i) {
+      if (s.cls !== 'main') { return; }
+      s.values.forEach(function (v, k) {
         if (v === null) { return; }
-        last = i;
-        o.push('<circle class="dot acc" cx="' + n(sx(i)) + '" cy="' + n(sy(v)) + '" r="4"/>');
-        o.push('<text class="val acc" x="' + n(sx(i)) + '" y="' + n(sy(v) + (v >= 0 ? -10 : 21)) + '" text-anchor="' + (i === 0 ? 'start' : 'middle') + '">' + spec.fmt(v) + '</text>');
+        var x = sx(k), y = sy(v), focal = k === 0, under = v < 0;
+        o.push('<circle class="dot' + (focal ? ' focal' : '') + '" cx="' + n(x) + '" cy="' + n(y) + '" r="' + (focal ? 4 : 3) + '"/>');
+        if (k === s.last && s.label) { return; }   /* that value is printed beside the name at the end of the line */
+        if (focal && beside) {
+          o.push('<text class="val focal" x="' + n(x - 10) + '" y="' + n(y + 5.5) + '" text-anchor="end">' + pctSigned(v) + '</text>');
+        } else {
+          o.push('<text class="val' + (focal ? ' focal' : '') + '" x="' + n(focal ? x - 4 : x + 6) + '" y="' + n(y + (under ? (focal ? 23 : 19) : (focal ? -11 : -8))) + '">' + pctSigned(v) + '</text>');
+        }
       });
-      if (s.label && last >= 0) { o.push('<text class="lab acc" x="' + n(sx(last) + 9) + '" y="' + n(sy(s.values[last]) + 5) + '">' + s.label + '</text>'); }
     });
     o.push('</svg>');
     host.innerHTML = o.join('');
@@ -846,35 +931,59 @@ function streetAverages(pot, stack, swing) {
     if (!fadeArgs) { return; }
     /* Drawn for stacks deep enough for every bet, so each street averages the same five sizes. */
     var a = streetAverages(fadeArgs.pot, 1e12, fadeArgs.swing), like = fadeArgs.like, key = like ? 'smaller' : 'bigger';
-    var sign = function (v) { var p = Math.round(v * 100); return (p > 0 ? '+' : p < 0 ? MINUS : '') + Math.abs(p) + '%'; };
     var avgOf = function (k) { return a.avg.map(function (row) { return row ? row[k] : null; }); };
-    var byStreet = function (k) {
-      var parts = [];
-      avgOf(k).forEach(function (v, i) { if (v !== null) { parts.push(Math.abs(Math.round(v * 100)) + '% on the ' + STREETS[i].toLowerCase()); } });
-      return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts.join('');
+    var lines = function (k, named) {
+      return a.sizes.map(function (s) { return { cls: 'thin', label: named ? s.id : '', values: s.streets.map(function (st) { return st ? st[k] : null; }) }; });
     };
-    var series = a.sizes.map(function (s) { return { cls: 'thin', values: s.streets.map(function (st) { return st ? st[key] : null; }) }; });
-    series.push({ cls: 'acc', values: avgOf(key) });
-
-    $('c-size-title').textContent = like ? 'How much smaller a regular bet plays' : 'How much bigger the equivalent bet is';
-    $('c-size-cap').textContent = 'Average over b25 to b100, each bet on all three streets, with stacks deep enough for all of them. The thin lines are the single sizes, with b25 ' + (like ? 'lowest' : 'highest') + '.';
-    drawFade($('chart-size'), {
-      aria: (like ? 'How much smaller a regular bet plays, by street: ' : 'How much bigger the equivalent bet is, by street: ') + byStreet(key) + '.',
-      series: series, fmt: sign
-    });
-    drawFade($('chart-freq'), {
-      aria: 'Calls needed rise by ' + byStreet('calls') + '. Bluffs drop by ' + byStreet('bluffs') + '.',
-      series: [{ cls: 'acc', values: avgOf('calls'), label: 'Calls' }, { cls: 'acc', values: avgOf('bluffs'), label: 'Bluffs' }], fmt: sign
-    });
-    if (!byStreet(key)) {
-      $('s-fade').textContent = 'With this stack there is nothing left to bet, so there is nothing to compare.';
+    var byStreet = function (k) {
+      var v = avgOf(k);
+      return pctSize(v[0]) + ' on the flop, ' + pctSize(v[1]) + ' on the turn and ' + pctSize(v[2]) + ' on the river';
+    };
+    var most = function (k) {   /* the size that moves the furthest on the flop */
+      var best = null;
+      a.sizes.forEach(function (s) { var st = s.streets[0]; if (st && (!best || Math.abs(st[k]) > Math.abs(best.v))) { best = { id: s.id, v: st[k] }; } });
+      return best;
+    };
+    var size = avgOf(key), calls = avgOf('calls'), bluffs = avgOf('bluffs');
+    var whole = [size, calls, bluffs].every(function (v) { return v[0] !== null && v[1] !== null && v[2] !== null; });
+    $('figs').hidden = !whole;
+    if (!whole) {
+      $('s-fade').textContent = 'With this pot there is nothing left to compare street by street.';
       return;
     }
-    $('s-fade').textContent = (like
-      ? 'Averaged over the usual sizes, a regular bet is a smaller share of the pot that player sees by ' + byStreet(key) + '.'
-      : 'Averaged over the usual sizes, the equivalent bet is bigger than the regular one by ' + byStreet(key) + '.') +
-      ' If the regular bet is kept, the caller has to call the player without a button more often by ' + byStreet('calls') +
-      ', and bluffs into that player drop by ' + byStreet('bluffs') + '. The swing is the same amount on every street, so every effect is largest on the flop.';
+    var fades = [size, calls, bluffs].every(function (v) { return Math.abs(v[0]) >= Math.abs(v[1]) && Math.abs(v[1]) >= Math.abs(v[2]); });
+    var drawn = 'Drawn for ' + money(fadeArgs.pot) + ' of chips on the flop and a swing of ' + money2(fadeArgs.swing) + ', with stacks deep enough that no bet is all in.';
+    var closes = ' The gap then closes, fastest for the biggest bets, because the swing stays the same while the pot grows. ';
+
+    $('s-fade').textContent = 'The swing is the same ' + money2(fadeArgs.swing) + ' on every street, and the pot grows with every bet.' +
+      (fades ? ' So the swing counts for most on the flop and for less on each street after it.' : '') +
+      ' Figure 1 shows this for the size of the bet. Figure 2 shows it for how often to call and to bluff when the regular size is kept.';
+
+    $('c-size-title').textContent = like
+      ? 'A regular bet plays ' + pctSize(size[0]) + ' smaller on the flop than its share of the chips. By the river the gap is ' + pctSize(size[2]) + ' on average.'
+      : 'Measured as a share of the pot, the equivalent bet is ' + pctSize(size[0]) + ' bigger than the regular bet on the flop. By the river the gap is ' + pctSize(size[2]) + ' on average.';
+    $('c-size-cap').innerHTML = '<i>Notes:</i> Each grey line is one bet size used on all three streets, and the black line is their average. ' + (like
+      ? 'A regular bet is a share of the chips. Against the player without a button the pot is the chips plus the swing, so the same bet is a smaller share of it, and the figure shows how much smaller. All five sizes start together because on the flop the swing is the same ' + pctSize(size[0]) + ' of that pot whatever the bet.'
+      : 'Each bet is measured as a share of the chips in the pot when it is made. All five sizes start together because on the flop the swing adds the same ' + pctSize(size[0]) + ' to the pot whatever the bet.') +
+      closes + drawn;
+    drawFigure($('chart-size'), {
+      yTitle: like ? 'How much smaller a regular bet plays' : 'Equivalent bet against the regular bet',
+      aria: (like ? 'How much smaller a regular bet plays, on average: ' : 'How much bigger the equivalent bet is as a share of the pot, on average: ') + byStreet(key) + '.',
+      series: lines(key, true).concat([{ cls: 'main', label: 'Average', values: size }])
+    });
+
+    var mc = most('calls'), mb = most('bluffs');
+    $('c-freq-title').textContent = 'If the regular bet is kept on the flop, the player without a button has to be called ' + pctSize(calls[0]) +
+      ' more often and bluffed ' + pctSize(bluffs[0]) + ' less, on average.';
+    $('c-freq-cap').innerHTML = '<i>Notes:</i> Calls is how often the other player has to call when the player without a button bets. ' +
+      'Bluffs is the number of bluffs for every 100 value bets when that player is the one calling. Each is set against regular poker for the same bet. ' +
+      'The black lines are averages over the five sizes in Figure 1, and the grey lines are the single sizes. On the flop ' + mc.id + ' moves the calls the furthest (' + pctSigned(mc.v) +
+      ') and ' + mb.id + ' moves the bluffs the furthest (' + pctSigned(mb.v) + '). Pot, swing and stacks as in Figure 1.';
+    drawFigure($('chart-freq'), {
+      yTitle: 'Change from regular poker',
+      aria: 'With the regular bet kept, calls needed rise by ' + byStreet('calls') + '. Bluffs drop by ' + byStreet('bluffs') + '.',
+      series: lines('calls', false).concat(lines('bluffs', false), [{ cls: 'main', label: 'Calls', values: calls }, { cls: 'main', label: 'Bluffs', values: bluffs }])
+    });
   }
 
   ['s-pot', 's-stack'].forEach(function (id) { $(id).addEventListener('input', renderStreets); });
@@ -910,7 +1019,7 @@ function streetAverages(pot, stack, swing) {
     var apart = Math.abs(regAt.x - aimAt.x) > regAt.half + aimAt.half + 12;   /* room for both labels on one row */
     var b0 = sx(d.target * (1 - GRADE.hit)), b1 = sx(d.target * (1 + GRADE.hit));
     var o = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Your bet ' + money(d.bet) + ', the indifferent bet ' + money(d.target) + ', the regular bet ' + money(d.regular) + '.">'];
-    o.push('<rect class="band" x="' + n(b0) + '" y="' + (y - 10) + '" width="' + n(b1 - b0) + '" height="20" rx="4"/>');
+    o.push('<rect class="band" x="' + n(b0) + '" y="' + (y - 10) + '" width="' + n(b1 - b0) + '" height="20"/>');
     o.push('<line class="axis" x1="' + l + '" y1="' + y + '" x2="' + (W - r) + '" y2="' + y + '"/>');
     o.push('<line class="tick" x1="' + n(sx(d.regular)) + '" y1="' + (y - 8) + '" x2="' + n(sx(d.regular)) + '" y2="' + (y + 8) + '"/>');
     o.push('<circle class="ring acc" cx="' + n(sx(d.target)) + '" cy="' + y + '" r="6.5"/>');
@@ -936,11 +1045,11 @@ function streetAverages(pot, stack, swing) {
 
   function gameTiles() {
     var d = game.deal, s = game.spot, swingOpen = game.done || game.hint;
-    $('g-chips').textContent = money(d.pot);
+    $('g-chips').textContent = money2(d.pot);
     $('g-swing').textContent = swingOpen ? money2(s.swing) : '?';
     $('g-swing-t').className = 't swing' + (swingOpen ? '' : ' ask');
     $('g-seen').textContent = game.done ? money2(s.seen) : '?';
-    $('g-seen-t').className = 't' + (game.done ? '' : ' ask');
+    $('g-seen-t').className = 't sum' + (game.done ? '' : ' ask');
   }
 
   function gameReadout() {

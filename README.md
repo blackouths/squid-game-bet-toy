@@ -11,11 +11,11 @@ The page has two tabs.
 - the equivalent bet: the same named bet taken on the pot the player without a button sees, which is the chips plus the swing;
 - what a regular bet plays like: the regular bet as a share of that bigger pot, with the bluffing and calling frequencies that go with it.
 
-Two charts under the table show where the swing matters most: how much bigger the equivalent bet is on each street, averaged over the usual sizes, and how far the frequencies move if the regular bet is kept.
+Two figures under the table show where the swing matters most. Figure 1 is how much bigger the equivalent bet is on each street, for each of the usual sizes and their average. Figure 2 is how far the calling and bluffing frequencies move if the regular bet is kept. Each figure has its notes underneath: what is measured, and the pot, swing and stacks it was drawn for.
 
 **River toy game** deals river hands at your table. Each hand gives a pot, who has a button, and a range built for a regular-poker bet size, and you set the bet that leaves your opponent indifferent between calling and folding. It then shows how far off you were and the working. Add `#practice` to the address to open the game directly.
 
-Open `index.html` in a browser. It is one file. It loads its typefaces from Fontshare and Google Fonts, and falls back to system fonts without them.
+Open `index.html` in a browser. It is one file. It loads one typeface, Archivo, from Google Fonts, and falls back to system fonts without it.
 
 ## The model
 
