@@ -419,7 +419,7 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
           <p class="prose">Each hand, you bet the river into one opponent with a range built for a regular-poker bet size. Set the bet that makes calling and folding worth the same to them.</p>
           <h3 id="h-method">Working it out in your head</h3>
           <div class="read" aria-labelledby="h-method">
-            <p><b>1. Their swing</b> = the difference in $ between winning the game and losing it &divide; the number of players still without a button. If you need a button too, divide by one fewer, because your winning this pot takes you out of that number. If they already have a button, their swing is $0.</p>
+            <p><b>1. Their swing</b> = (the difference in $ between winning the game and losing it) &times; (their probability of losing the game if they lose this pot). That probability is 1 &divide; <i>n</i>, where <i>n</i> is the number of players still without a button after you win this pot. If they already have a button, their swing is $0.</p>
             <p><b>2. The extra</b> = the same share of that swing as your range's bet is of the pot. A range built for a 75% pot bet adds 75% of the swing.</p>
             <p><b>3. Your bet</b> = the regular bet + the extra.</p>
             <p id="g-swings"></p>
@@ -718,7 +718,7 @@ function spread(items, gap, top, foot) {
     var swings = [];
     for (var left = 1; left <= state.players - 1; left++) { swings.push(money(m.gap / left)); }
     $('g-swings').innerHTML = '<b>At this table</b> winning the game collects ' + money2(m.share) + ' and losing it costs ' + money(state.bill) +
-      ', a difference of ' + money2(m.gap) + '. Divided by 1 to ' + (state.players - 1) + ' players still without a button, that is ' + swings.join(', ') + '.';
+      ', a difference of ' + money2(m.gap) + '. For <i>n</i> from 1 to ' + (state.players - 1) + ' their swing is ' + swings.join(', ') + '.';
     Array.prototype.forEach.call(document.querySelectorAll('.pip'), function (el) {
       var k = Number(el.getAttribute('data-safe')), on = k <= safe;
       el.className = on ? 'pip on' : 'pip';
