@@ -308,9 +308,9 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
     <div class="view streets" id="view-streets" role="tabpanel" aria-labelledby="tab-streets">
       <aside class="rail" aria-label="The hand">
         <div class="fields">
-          <label for="s-pot">Chips in the pot on the flop, $</label>
+          <label for="s-pot">Pot on the flop, $</label>
           <input type="number" id="s-pot" min="10" step="5" value="600" inputmode="numeric">
-          <label for="s-stack">Stack behind, $</label>
+          <label for="s-stack">Effective stack, $</label>
           <input type="number" id="s-stack" min="0" step="100" value="5000" inputmode="numeric">
         </div>
         <div class="ctl">
@@ -324,11 +324,11 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
         <section aria-labelledby="h-pots">
           <h2 id="h-pots">What each player is playing for</h2>
           <div class="pot">
-            <div class="t"><small>Chips in the pot on the flop</small><b id="t-chips"></b></div>
+            <div class="t"><small>Pot on the flop</small><b id="t-chips"></b></div>
             <span class="op" aria-hidden="true">+</span>
             <div class="t swing"><small>The swing, for the player without a button</small><b id="t-swing"></b></div>
             <span class="op" aria-hidden="true">=</span>
-            <div class="t sum"><small>The pot that player sees</small><b id="t-seen"></b></div>
+            <div class="t sum"><small>Pot + swing</small><b id="t-seen"></b></div>
           </div>
           <div class="bars">
             <div class="bar-row"><span>Without a button</span><div class="barline"><span class="seg-chips" id="seg-need-chips" aria-hidden="true"></span><span class="seg-swing" id="seg-need-swing" aria-hidden="true"></span><b id="bar-need"></b></div></div>
@@ -339,12 +339,12 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
         </section>
 
         <section aria-labelledby="h-sizes">
-          <h2 id="h-sizes">The usual bets on each street</h2>
+          <h2 id="h-sizes">Standard bet sizes on each street</h2>
           <div class="mode">
             <span id="mode-lab">Show</span>
             <div class="toggle" role="group" aria-labelledby="mode-lab">
               <button type="button" id="mode-equiv" aria-pressed="true">The equivalent bet</button>
-              <button type="button" id="mode-like" aria-pressed="false">What a regular bet plays like</button>
+              <button type="button" id="mode-like" aria-pressed="false">The cEV bet as a % of pot + swing</button>
             </div>
           </div>
           <p class="prose" id="s-intro"></p>
@@ -380,16 +380,18 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
           <h2 id="h-notes">What this model assumes</h2>
           <ul class="notes">
             <li>Two players with equal stacks. One of them bets once on each street, and the other calls or folds. There are no raises.</li>
-            <li>The bettor holds either the best hand or a bluff. The caller holds a hand that beats only a bluff, and no later card changes that.</li>
+            <li>The bettor's range is polarised: the nuts or a bluff. The caller holds a bluff-catcher, and equities do not change on later streets.</li>
             <li>Whoever wins the pot takes a button if they need one, whichever street the hand ends on. A player who already has one gains nothing extra.</li>
             <li>Every player is equally likely to win each later pot.</li>
-            <li>Draws, full ranges of real hands and pots with more than two players are left out. Real spots will shift by less tidy amounts.</li>
+            <li>Draws, full ranges of real hands and pots with more than two players are left out. Real ranges will give different numbers.</li>
           </ul>
           <div class="read">
-            <p><b>The swing</b> = (the penalty + one share of it) / players still without a button</p>
-            <p><b>Equivalent bet</b> = the same named bet, taken on chips + swing</p>
-            <p><b>What a regular bet plays like</b> = bet / (chips + swing)</p>
-            <p><b>Calls needed</b> = (chips + bettor's swing) / (chips + bettor's swing + bet)</p>
+            <p><b>cEV bet</b> = <i>f</i> &times; pot, where <i>f</i> is the bet as a fraction of the pot. cEV is chip EV: the pot alone, with no swing</p>
+            <p><b>Swing</b> = EV if they win the pot &minus; EV if they lose it = (penalty + penalty &divide; (players &minus; 1)) &divide; <i>n</i>, where <i>n</i> is the number of players still without a button</p>
+            <p><b>Equivalent bet</b> = <i>f</i> &times; (pot + swing). For 2e and 3e, the geometric size worked out on pot + swing</p>
+            <p><b>The cEV bet as a % of pot + swing</b> = bet &divide; (pot + swing)</p>
+            <p><b>Minimum defence frequency (MDF)</b> = (pot + bettor's swing) &divide; (pot + bettor's swing + bet)</p>
+            <p><b>Bluff-to-value ratio</b> on the river = bet &divide; (pot + caller's swing + bet)</p>
           </div>
         </section>
       </div>
@@ -416,12 +418,12 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
       <div class="main">
         <section aria-labelledby="h-practice">
           <h2 id="h-practice">Leave them indifferent</h2>
-          <p class="prose">Each hand, you bet the river into one opponent with a range built for a regular-poker bet size. Set the bet that makes calling and folding worth the same to them.</p>
+          <p class="prose">Each hand, you bet the river into one opponent with a range balanced for a cEV bet size, the size that is right with no swing. Set the bet that makes them indifferent between calling and folding: EV(call) = EV(fold).</p>
           <h3 id="h-method">Working it out in your head</h3>
           <div class="read" aria-labelledby="h-method">
             <p><b>1. Their swing</b> = (the difference in $ between winning the game and losing it) &times; (their probability of losing the game if they lose this pot). That probability is 1 &divide; <i>n</i>, where <i>n</i> is the number of players still without a button after you win this pot. If they already have a button, their swing is $0.</p>
-            <p><b>2. The extra</b> = the same share of that swing as your range's bet is of the pot. A range built for a 75% pot bet adds 75% of the swing.</p>
-            <p><b>3. Your bet</b> = the regular bet + the extra.</p>
+            <p><b>2. Your bet</b> = <i>f</i> &times; (pot + their swing) = <i>f</i> &times; pot + <i>f</i> &times; their swing, where <i>f</i> is the bet your range is balanced for, as a fraction of the pot.</p>
+            <p><b>3. Shortcut</b>: the cEV bet + <i>f</i> &times; their swing. A range balanced for a 75% pot bet adds 75% of their swing.</p>
             <p id="g-swings"></p>
           </div>
           <div class="hand" id="g-hand">
@@ -429,11 +431,11 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
             <div class="seats" id="g-seats" aria-hidden="true"></div>
             <p class="status" id="g-status"></p>
             <div class="pot">
-              <div class="t"><small>Chips in the pot</small><b id="g-chips"></b></div>
+              <div class="t"><small>Pot</small><b id="g-chips"></b></div>
               <span class="op" aria-hidden="true">+</span>
               <div class="t swing" id="g-swing-t"><small>Their swing</small><b id="g-swing"></b></div>
               <span class="op" aria-hidden="true">=</span>
-              <div class="t sum" id="g-seen-t"><small>The pot they see</small><b id="g-seen"></b></div>
+              <div class="t sum" id="g-seen-t"><small>Pot + their swing</small><b id="g-seen"></b></div>
             </div>
             <p class="prose" id="g-range"></p>
             <div class="sizing">
@@ -444,7 +446,7 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
                 <div class="presets" role="group" aria-label="Adjust the bet">
                   <button type="button" id="g-down" aria-label="Smaller by 1% of the pot">&minus;</button>
                   <button type="button" id="g-up" aria-label="Bigger by 1% of the pot">+</button>
-                  <button type="button" id="g-regular">Regular size</button>
+                  <button type="button" id="g-regular">cEV size</button>
                 </div>
                 <button type="button" class="go" id="g-go"></button>
               </div>
@@ -742,7 +744,7 @@ function spread(items, gap, top, foot) {
     });
     h += '</tr></thead><tbody>';
     NAMED_SIZES.forEach(function (z, i) {
-      var caption = z.allIn ? 'the stack that is left' : z.streets ? 'stack in over ' + z.streets + ' bets' : Math.round(z.share * 100) + '% of the pot';
+      var caption = z.allIn ? 'remaining stack' : z.streets ? 'geometric over ' + z.streets + ' streets' : Math.round(z.share * 100) + '% of pot';
       h += '<tr><th scope="row"><b>' + z.id + '</b><small>' + caption + '</small></th>';
       for (var t = 0; t < 3; t++) {
         h += '<td><button type="button" class="cell" id="sc-' + t + '-' + i + '" data-street="' + t + '" data-size="' + i + '"></button></td>';
@@ -771,30 +773,32 @@ function spread(items, gap, top, foot) {
     $('seg-safe-chips').style.width = (pot / seen * 78) + '%';
     $('bar-need').textContent = money2(seen);
     $('bar-safe').textContent = money2(pot);
-    $('bars-note').textContent = 'Grey is the chips in the pot. Blue is the swing, ' + pct1(S / seen) + ' of the pot that player sees on the flop.';
-    $('swing-text').textContent = 'With ' + state.needing + ' of ' + state.players + ' players still needing a button, each of them has a 1 in ' + state.needing +
-      ' chance of being the one who pays the ' + money(state.bill) + ' penalty. Winning this pot removes that chance, which is worth ' + money2(S) +
-      '. It is the same amount on every street, so it is a big part of a small pot and a small part of a big one. A player who already has a button collects the same share whoever wins, so their pot is only the chips.';
+    $('bars-note').textContent = 'Grey is the pot. Blue is the swing, ' + pct1(S / seen) + ' of pot + swing on the flop.';
+    var collect = model.share, k = state.needing;
+    $('swing-text').textContent = 'With ' + k + ' of ' + state.players + ' players still without a button, one of them who loses this pot has a 1 in ' + k +
+      ' probability of losing the game. Swing = EV if they win the pot ' + MINUS + ' EV if they lose it = ' + money2(collect) + ' ' + MINUS + ' (1/' + k + ' × ' + MINUS + money(state.bill) +
+      ' + ' + (k - 1) + '/' + k + ' × ' + money2(collect) + ') = ' + money2(S) + '. It is the same on every street, so it is a large fraction of a small pot and a small fraction of a large one. ' +
+      'A player who already has a button collects ' + money2(collect) + ' whoever wins the pot, so their swing is $0.';
 
     $('mode-equiv').setAttribute('aria-pressed', String(!like));
     $('mode-like').setAttribute('aria-pressed', String(like));
     $('s-intro').textContent = like
-      ? 'A regular bet is sized on the chips. The player without a button sees a bigger pot, so the same bet is a smaller share of it and plays like that smaller bet. Pick the bet that goes in on each street, and the next street\'s pot follows.'
-      : 'Name a bet the way a solver does. Its equivalent is that same bet taken on the pot the player without a button sees: the chips plus the swing. Pick the bet that goes in on each street, and the next street\'s pot follows.';
+      ? 'A cEV bet is sized on the pot alone. Against the player without a button the pot is pot + swing, so the same bet is a smaller % of it. Pick the bet made on each street, and the next street\'s pot follows.'
+      : 'Bet sizes are in solver notation. A cEV bet is sized on the pot alone. The equivalent bet is the same size as a % of pot + swing, for the player without a button. Pick the bet made on each street, and the next street\'s pot follows.';
     $('s-cap').innerHTML = '<b>Table 1.</b> ' + (like
-      ? 'The usual bets on each street, and the size each one plays like against the player without a button.'
-      : 'The usual bets on each street, and the equivalent bet against the player without a button.');
-    $('s-note').innerHTML = '<i>Notes:</i> b67 is a bet of 67% of the pot. 3e is the share that puts the stack in over three bets and 2e over two, so each is listed only where that many streets are still to come. With one street left the geometric bet is all in. ' + (like
-      ? 'Each cell gives the regular bet as a share of the chips, then as a share of the pot the player without a button sees, with the bet in dollars underneath.'
-      : 'Each cell gives the bet as a share of the chips, regular first and then the equivalent, with the dollars underneath. Under each street are the chips on the regular line and on the equivalent line.') +
+      ? 'Standard bet sizes on each street, and each cEV bet as a % of pot + swing against the player without a button.'
+      : 'Standard bet sizes on each street, and the equivalent bet against the player without a button.');
+    $('s-note').innerHTML = '<i>Notes:</i> b67 is a bet of 67% of the pot. 3e is the geometric size over three streets: the same % of pot on each street, all in on the last. 2e is the same over two streets. Each is listed only where that many streets remain, and with one street left the geometric bet is all in. ' + (like
+      ? 'Each cell gives the cEV bet as a % of pot, then as a % of pot + swing, with the bet in dollars underneath.'
+      : 'Each cell gives the bet as a % of pot, the cEV bet first and then the equivalent bet, with the dollars underneath. Under each street is the pot on the cEV line and on the equivalent line.') +
       ' The marked cells are the line you picked.';
 
     sm.streets.forEach(function (st, t) {
       var none = like ? st.regStack < 0.5 : (st.stack < 0.5 && st.regStack < 0.5);
       $('sh-chips-' + t).textContent = like || Math.abs(st.regPot - st.chips) < 0.5
-        ? money(like ? st.regPot : st.chips) + ' in chips'
-        : 'chips ' + money(st.regPot) + ' ' + ARROW + ' ' + money(st.chips);
-      $('sh-seen-' + t).textContent = money(like ? st.regSeen : st.seen) + ' with the swing';
+        ? 'pot ' + money(like ? st.regPot : st.chips)
+        : 'pot ' + money(st.regPot) + ' ' + ARROW + ' ' + money(st.chips);
+      $('sh-seen-' + t).textContent = 'pot + swing ' + money(like ? st.regSeen : st.seen);
       st.cells.forEach(function (c, i) {
         var el = $('sc-' + t + '-' + i), z = NAMED_SIZES[i];
         if (!c.on) {
@@ -809,7 +813,7 @@ function spread(items, gap, top, foot) {
         el.disabled = none;
         el.setAttribute('aria-pressed', String(!none && hand.picks[t] === i));
         if (none) {
-          el.innerHTML = '<span class="usd">nothing behind</span>';
+          el.innerHTML = '<span class="usd">no stack left</span>';
           el.setAttribute('aria-label', STREETS[t] + ', ' + z.id + ': nothing left to bet');
           return;
         }
@@ -817,13 +821,13 @@ function spread(items, gap, top, foot) {
         if (like) {
           el.innerHTML = '<span class="pc"><span>' + pct0(regShare) + ' ' + ARROW + '</span><b>' + pct0(c.like) + '</b></span>' +
             '<span class="usd">' + money(c.regBet) + (!z.allIn && c.regBet >= st.regStack - 0.005 ? ' all in' : '') + '</span>';
-          el.setAttribute('aria-label', STREETS[t] + ', ' + z.id + ': ' + money(c.regBet) + ' is ' + pct0(regShare) + ' of the chips and ' + pct0(c.like) +
-            ' of the pot the player without a button sees.');
+          el.setAttribute('aria-label', STREETS[t] + ', ' + z.id + ': ' + money(c.regBet) + ' is ' + pct0(regShare) + ' of pot and ' + pct0(c.like) +
+            ' of pot + swing.');
         } else {
           el.innerHTML = '<span class="pc"><span>' + pct0(regShare) + ' ' + ARROW + '</span><b>' + pct0(eqShare) + '</b></span>' +
             '<span class="usd"><span class="was">' + money(c.regBet) + ' ' + ARROW + ' </span>' + money(c.eqBet) + (!z.allIn && st.stack > 0.5 && c.eqBet >= st.stack - 0.005 ? ' all in' : '') + '</span>';
-          el.setAttribute('aria-label', STREETS[t] + ', ' + z.id + ': ' + pct0(regShare) + ' of the pot in regular poker, ' + money(c.regBet) +
-            '. Equivalent ' + money(c.eqBet) + ', ' + pct0(eqShare) + ' of the chips.');
+          el.setAttribute('aria-label', STREETS[t] + ', ' + z.id + ': ' + pct0(regShare) + ' of pot as a cEV bet, ' + money(c.regBet) +
+            '. Equivalent bet ' + money(c.eqBet) + ', ' + pct0(eqShare) + ' of pot.');
         }
       });
 
@@ -836,30 +840,30 @@ function spread(items, gap, top, foot) {
       }
       if (like) {
         panels += '<dl class="rows">' +
-          '<div class="row"><dt>The regular bet</dt><dd><b class="flat">' + money(st.regBet) + '</b> <span class="same">' + pct0(regShare) + ' of the chips</span></dd></div>' +
-          '<div class="row"><dt>As a share of the pot that player sees</dt><dd>' + change(pct0(regShare), pct0(st.like), moved(regShare, st.like), rel(regShare, st.like)) + '</dd></div>' +
-          '<div class="row"><dt>The swing, as a share of that pot</dt><dd><b class="flat">' + pct0(share) + '</b>' + bar + '</dd></div>' +
-          '<div class="row"><dt>Bluffs per 100 value bets, when that player calls</dt><dd>' +
+          '<div class="row"><dt>The cEV bet</dt><dd><b class="flat">' + money(st.regBet) + '</b> <span class="same">' + pct0(regShare) + ' of pot</span></dd></div>' +
+          '<div class="row"><dt>As a % of pot + swing</dt><dd>' + change(pct0(regShare), pct0(st.like), moved(regShare, st.like), rel(regShare, st.like)) + '</dd></div>' +
+          '<div class="row"><dt>The swing, as a % of pot + swing</dt><dd><b class="flat">' + pct0(share) + '</b>' + bar + '</dd></div>' +
+          '<div class="row"><dt>Bluff-to-value ratio when that player calls, in bluffs per 100 value bets</dt><dd>' +
           change(String(Math.round(st.bluffsReg)), String(Math.round(st.bluffsSwing)), moved(st.bluffsReg, st.bluffsSwing), st.bluffsReg > 0 ? rel(st.bluffsReg, st.bluffsSwing) : '') + '</dd></div>' +
-          '<div class="row"><dt>Calls needed, when that player bets</dt><dd>' + change(pct1(st.callReg), pct1(st.callSwing), moved(st.callReg, st.callSwing), rel(st.callReg, st.callSwing)) + '</dd></div>' +
+          '<div class="row"><dt>Minimum defence frequency (MDF) when that player bets</dt><dd>' + change(pct1(st.callReg), pct1(st.callSwing), moved(st.callReg, st.callSwing), rel(st.callReg, st.callSwing)) + '</dd></div>' +
           '</dl></div>';
       } else {
         panels += '<dl class="rows">' +
           '<div class="row"><dt>Bet</dt><dd>' + change(money(st.regBet), money(st.eqBet), moved(st.regBet, st.eqBet), st.regBet > 0 ? rel(st.regBet, st.eqBet) : '') + '</dd></div>' +
-          '<div class="row"><dt>As a share of the chips</dt><dd>' + change(pct0(regShare), pct0(eqShare), moved(regShare, eqShare), regShare > 0 ? rel(regShare, eqShare) : '') + '</dd></div>' +
-          '<div class="row"><dt>The swing, as a share of the pot that player sees</dt><dd><b class="flat">' + pct0(share) + '</b>' + bar + '</dd></div>' +
+          '<div class="row"><dt>As a % of pot</dt><dd>' + change(pct0(regShare), pct0(eqShare), moved(regShare, eqShare), regShare > 0 ? rel(regShare, eqShare) : '') + '</dd></div>' +
+          '<div class="row"><dt>The swing, as a % of pot + swing</dt><dd><b class="flat">' + pct0(share) + '</b>' + bar + '</dd></div>' +
           '</dl></div>';
       }
     });
     $('s-panels').innerHTML = panels;
 
     var shares = sm.streets.map(function (st) { return pct0(like ? st.regSwingShare : st.swingShare); });
-    var swingLine = 'The swing is ' + money2(S) + ' on every street: ' + shares[0] + ' of the pot that player sees on the flop, ' + shares[1] + ' on the turn and ' + shares[2] + ' on the river.';
+    var swingLine = 'The swing is ' + money2(S) + ' on every street: ' + shares[0] + ' of pot + swing on the flop, ' + shares[1] + ' on the turn and ' + shares[2] + ' on the river.';
     $('s-total').textContent = like
-      ? swingLine + ' So a regular bet plays closer to its own size as the pot grows. It leaves the other player indifferent when the frequencies move as shown: bluff less into the player without a button, and call them more.'
-      : 'Over the three streets the regular line puts in ' + money(sm.regIn) + ' and the equivalent line ' + money(sm.eqIn) +
-        (sm.regIn > 0 && Math.abs(sm.regIn - sm.eqIn) >= 0.5 ? ' (' + rel(sm.regIn, sm.eqIn) + ')' : '') + ', leaving ' + money(sm.regLeft) + ' and ' + money(sm.eqLeft) + ' behind. ' + swingLine +
-        ' The equivalent keeps a regular range indifferent against that player, and it is the size their own bets are built on.';
+      ? swingLine + ' So a cEV bet comes closer to the same % of pot + swing as the pot grows. If the cEV size is kept, indifference needs the frequencies shown: a lower bluff-to-value ratio into the player without a button, and a higher MDF against their bets.'
+      : 'Over the three streets the cEV line bets ' + money(sm.regIn) + ' and the equivalent line ' + money(sm.eqIn) +
+        (sm.regIn > 0 && Math.abs(sm.regIn - sm.eqIn) >= 0.5 ? ' (' + rel(sm.regIn, sm.eqIn) + ')' : '') + ', leaving effective stacks of ' + money(sm.regLeft) + ' and ' + money(sm.eqLeft) + '. ' + swingLine +
+        ' The equivalent bet makes that player indifferent against a range with the cEV bluff-to-value ratio.';
 
     fadeArgs = { pot: pot, stack: stack, swing: S, like: like };
     fade();
@@ -985,37 +989,37 @@ function spread(items, gap, top, foot) {
       return;
     }
     var fades = [size, calls, bluffs].every(function (v) { return Math.abs(v[0]) >= Math.abs(v[1]) && Math.abs(v[1]) >= Math.abs(v[2]); });
-    var drawn = 'Drawn for ' + money(fadeArgs.pot) + ' of chips on the flop and a swing of ' + money2(fadeArgs.swing) + ', with stacks deep enough that no bet is all in.';
-    var closes = ' The gap then closes, fastest for the biggest bets, because the swing stays the same while the pot grows. ';
+    var drawn = 'Drawn for a flop pot of ' + money(fadeArgs.pot) + ' and a swing of ' + money2(fadeArgs.swing) + ', with stacks deep enough that no bet is all in.';
+    var closes = ' The difference then shrinks, fastest for the biggest bets, because the swing stays the same while the pot grows. ';
 
     $('s-fade').textContent = 'The swing is the same ' + money2(fadeArgs.swing) + ' on every street, and the pot grows with every bet.' +
-      (fades ? ' So the swing counts for most on the flop and for less on each street after it.' : '') +
-      ' Figure 1 shows this for the size of the bet. Figure 2 shows it for how often to call and to bluff when the regular size is kept.';
+      (fades ? ' So the swing is the largest fraction of the pot on the flop and a smaller one on each street after it.' : '') +
+      ' Figure 1 shows this for the bet size. Figure 2 shows it for the minimum defence frequency and the bluff-to-value ratio when the cEV size is kept.';
 
     $('c-size-title').textContent = like
-      ? 'A regular bet plays ' + pctSize(size[0]) + ' smaller on the flop than its share of the chips. By the river the gap is ' + pctSize(size[2]) + ' on average.'
-      : 'Measured as a share of the pot, the equivalent bet is ' + pctSize(size[0]) + ' bigger than the regular bet on the flop. By the river the gap is ' + pctSize(size[2]) + ' on average.';
+      ? 'On the flop a cEV bet is ' + pctSize(size[0]) + ' smaller as a % of pot + swing than as a % of pot. By the river the difference is ' + pctSize(size[2]) + ' on average.'
+      : 'As a % of pot, the equivalent bet is ' + pctSize(size[0]) + ' bigger than the cEV bet on the flop. By the river the difference is ' + pctSize(size[2]) + ' on average.';
     $('c-size-cap').innerHTML = '<i>Notes:</i> Each grey line is one bet size used on all three streets, and the heavy line is their average. ' + (like
-      ? 'A regular bet is a share of the chips. Against the player without a button the pot is the chips plus the swing, so the same bet is a smaller share of it, and the figure shows how much smaller. All five sizes start together because on the flop the swing is the same ' + pctSize(size[0]) + ' of that pot whatever the bet.'
-      : 'Each bet is measured as a share of the chips in the pot when it is made. All five sizes start together because on the flop the swing adds the same ' + pctSize(size[0]) + ' to the pot whatever the bet.') +
+      ? 'A cEV bet is a % of the pot. Against the player without a button the pot is pot + swing, so the same bet is a smaller % of it, and the figure shows how much smaller. All five sizes start together because on the flop the swing is the same ' + pctSize(size[0]) + ' of pot + swing whatever the bet.'
+      : 'Each bet is measured as a % of the pot when it is made. All five sizes start together because on the flop the swing adds the same ' + pctSize(size[0]) + ' to the pot whatever the bet.') +
       closes + drawn;
     drawFigure($('chart-size'), {
-      yTitle: like ? 'How much smaller a regular bet plays' : 'Equivalent bet against the regular bet',
-      aria: (like ? 'How much smaller a regular bet plays, on average: ' : 'How much bigger the equivalent bet is as a share of the pot, on average: ') + byStreet(key) + '.',
+      yTitle: like ? 'cEV bet: % of pot + swing against % of pot' : 'Equivalent bet against the cEV bet, as % of pot',
+      aria: (like ? 'How much smaller a cEV bet is as a % of pot + swing than as a % of pot, on average: ' : 'How much bigger the equivalent bet is than the cEV bet as a % of pot, on average: ') + byStreet(key) + '.',
       series: lines(key, true).concat([{ cls: 'main', label: 'Average', values: size }])
     });
 
     var mc = most('calls'), mb = most('bluffs');
-    $('c-freq-title').textContent = 'If the regular bet is kept on the flop, the player without a button has to be called ' + pctSize(calls[0]) +
-      ' more often and bluffed ' + pctSize(bluffs[0]) + ' less, on average.';
-    $('c-freq-cap').innerHTML = '<i>Notes:</i> Calls is how often the other player has to call when the player without a button bets. ' +
-      'Bluffs is the number of bluffs for every 100 value bets when that player is the one calling. Each is set against regular poker for the same bet. ' +
-      'The heavy lines are averages over the five sizes in Figure 1, and the grey lines are the single sizes. On the flop ' + mc.id + ' moves the calls the furthest (' + pctSigned(mc.v) +
-      ') and ' + mb.id + ' moves the bluffs the furthest (' + pctSigned(mb.v) + '). Pot, swing and stacks as in Figure 1.';
+    $('c-freq-title').textContent = 'If the cEV bet is kept on the flop, the minimum defence frequency against the player without a button rises ' + pctSize(calls[0]) +
+      ' and the bluff-to-value ratio into them falls ' + pctSize(bluffs[0]) + ', on average.';
+    $('c-freq-cap').innerHTML = '<i>Notes:</i> MDF is the minimum defence frequency when the player without a button bets. ' +
+      'B:V is the bluff-to-value ratio when that player is the one calling. Each is set against cEV poker for the same bet. ' +
+      'The heavy lines are averages over the five sizes in Figure 1, and the grey lines are the single sizes. On the flop ' + mc.id + ' moves the MDF the furthest (' + pctSigned(mc.v) +
+      ') and ' + mb.id + ' moves the bluff-to-value ratio the furthest (' + pctSigned(mb.v) + '). Pot, swing and stacks as in Figure 1.';
     drawFigure($('chart-freq'), {
-      yTitle: 'Change from regular poker',
-      aria: 'With the regular bet kept, calls needed rise by ' + byStreet('calls') + '. Bluffs drop by ' + byStreet('bluffs') + '.',
-      series: lines('calls', false).concat(lines('bluffs', false), [{ cls: 'main', label: 'Calls', values: calls }, { cls: 'main', label: 'Bluffs', values: bluffs }])
+      yTitle: 'Change from cEV poker',
+      aria: 'With the cEV bet kept, the minimum defence frequency rises by ' + byStreet('calls') + '. The bluff-to-value ratio falls by ' + byStreet('bluffs') + '.',
+      series: lines('calls', false).concat(lines('bluffs', false), [{ cls: 'main', label: 'MDF', values: calls }, { cls: 'main', label: 'B:V', values: bluffs }])
     });
   }
 
@@ -1047,11 +1051,11 @@ function spread(items, gap, top, foot) {
       return '<text class="' + cls + '" x="' + n(at.x) + '" y="' + yy + '" text-anchor="middle">' + text + '</text>';
     }
     var same = Math.abs(d.regular - d.target) < 0.5;
-    var youText = 'You ' + money(d.bet), aimText = 'Indifferent ' + money(d.target), regText = same ? 'Regular size, the same' : 'Regular ' + money(d.regular);
+    var youText = 'You ' + money(d.bet), aimText = 'Indifferent ' + money(d.target), regText = same ? 'cEV size, the same' : 'cEV ' + money(d.regular);
     var youAt = place(sx(d.bet), youText, 8.8), aimAt = place(sx(d.target), aimText, 7.8), regAt = place(sx(d.regular), regText, 7.6);
     var apart = Math.abs(regAt.x - aimAt.x) > regAt.half + aimAt.half + 12;   /* room for both labels on one row */
     var b0 = sx(d.target * (1 - GRADE.hit)), b1 = sx(d.target * (1 + GRADE.hit));
-    var o = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Your bet ' + money(d.bet) + ', the indifferent bet ' + money(d.target) + ', the regular bet ' + money(d.regular) + '.">'];
+    var o = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Your bet ' + money(d.bet) + ', the bet that makes them indifferent ' + money(d.target) + ', the cEV bet ' + money(d.regular) + '.">'];
     o.push('<rect class="band" x="' + n(b0) + '" y="' + (y - 10) + '" width="' + n(b1 - b0) + '" height="20"/>');
     o.push('<line class="axis" x1="' + l + '" y1="' + y + '" x2="' + (W - r) + '" y2="' + y + '"/>');
     o.push('<line class="tick" x1="' + n(sx(d.regular)) + '" y1="' + (y - 8) + '" x2="' + n(sx(d.regular)) + '" y2="' + (y + 8) + '"/>');
@@ -1088,7 +1092,7 @@ function spread(items, gap, top, foot) {
   function gameReadout() {
     var d = game.deal, pct = Number($('g-bet').value), base = Math.round(d.share * 100), bet = d.pot * pct / 100;
     $('g-bet-out').textContent = money(bet);
-    $('g-bet-sub').textContent = pct + '% of the pot' + DOT + (pct === base ? 'the regular size' : (pct / base).toFixed(2) + '× the regular size');
+    $('g-bet-sub').textContent = pct + '% of pot' + DOT + (pct === base ? 'the cEV size' : (pct / base).toFixed(2) + '× the cEV size');
     $('g-go').textContent = 'Bet ' + money(bet);
   }
 
@@ -1120,7 +1124,7 @@ function spread(items, gap, top, foot) {
     $('g-cap').textContent = N + ' players' + DOT + (safe ? safe + ' safe' : 'nobody safe yet') + DOT + d.needing + ' need one';
     $('g-status').innerHTML = '<span><i' + (d.youNeed ? '' : ' class="on"') + '></i>You ' + (d.youNeed ? 'still need a button' : 'have a button') + '</span> ' +
       '<span><i' + (d.oppNeeds ? '' : ' class="on"') + '></i>They ' + (d.oppNeeds ? 'still need a button' : 'have a button') + '</span>';
-    $('g-range').innerHTML = 'Your range is built for a <b>' + pct + '% pot</b> bet, <b>' + money(s.regular) + '</b> here: <b>' + Math.round(s.per100) + ' bluffs for every 100 value bets</b>.';
+    $('g-range').innerHTML = 'Your range is balanced for a cEV bet of <b>' + pct + '% of pot</b>, <b>' + money(s.regular) + '</b> here: a bluff-to-value ratio of <b>' + Math.round(s.per100) + ' bluffs per 100 value bets</b>.';
     $('g-bet').value = pct;
     $('g-result').hidden = true;
     $('g-say').textContent = '';
@@ -1143,17 +1147,17 @@ function spread(items, gap, top, foot) {
     var off = Math.abs(g.miss) < 0.0005 ? 'exact' : pct1(Math.abs(g.miss)) + (g.miss < 0 ? ' under' : ' over');
     var why;
     if (g.band === 'hit') {
-      why = 'At ' + money(bet) + ', a call is worth ' + signed(ev) + ' to them. Calling and folding come to ' + (Math.abs(ev) < 0.5 ? 'the same.' : 'almost the same.');
+      why = 'At ' + money(bet) + ', EV(call) = ' + signed(ev) + ' for them, so they are ' + (Math.abs(ev) < 0.5 ? 'indifferent.' : 'almost indifferent.');
     } else if (g.miss < 0) {
-      why = 'At ' + money(bet) + ', every call makes them ' + money(ev) + '. They should call every time, and each of your bluffs loses the bet.';
+      why = 'At ' + money(bet) + ', EV(call) = ' + signed(ev) + ' for them. Calling every time is correct, and each of your bluffs loses the bet.';
     } else {
-      why = 'At ' + money(bet) + ', every call loses them ' + money(ev) + '. They should fold every time, and your value bets are never paid.';
+      why = 'At ' + money(bet) + ', EV(call) = ' + signed(ev) + ' for them. Folding every time is correct, and your value bets get no calls.';
     }
     var lines = [];
     if (!d.oppNeeds) {
       lines.push('<b>Their swing</b> is $0: they already have a button.');
-      lines.push('<b>The pot they see</b> is the ' + money(d.pot) + ' of chips, so the regular size is right: ' + pct + '% of ' + money(d.pot) + ' = ' + money(s.target));
-      if (d.youNeed) { lines.push('Your own swing changes how often they should call you. It does not change the bet that leaves them indifferent.'); }
+      lines.push('<b>Pot + their swing</b> is the pot alone, ' + money(d.pot) + ', so the cEV size is right: ' + pct + '% of ' + money(d.pot) + ' = ' + money(s.target));
+      if (d.youNeed) { lines.push('Your own swing changes their minimum defence frequency against your bet. It does not change the bet that makes them indifferent.'); }
     } else {
       lines.push('<b>Winning the game against losing it</b> = ' + money2(s.collect) + ' + ' + money(d.bill) + ' = ' + money2(s.gap));
       if (!d.youNeed) {
@@ -1163,8 +1167,8 @@ function spread(items, gap, top, foot) {
       } else {
         lines.push('<b>Their swing</b>: you both need a button. If you win it, they are one of ' + s.left + ' still without one, so ' + money2(s.gap) + ' ÷ ' + s.left + ' = ' + money2(s.swing));
       }
-      lines.push('<b>The pot they see</b> = ' + money(d.pot) + ' + ' + money2(s.swing) + ' = ' + money2(s.seen));
-      lines.push('<b>The indifferent bet</b> = ' + pct + '% of ' + money2(s.seen) + ' = ' + money(s.target));
+      lines.push('<b>Pot + their swing</b> = ' + money(d.pot) + ' + ' + money2(s.swing) + ' = ' + money2(s.seen));
+      lines.push('<b>Bet that makes them indifferent</b> = ' + pct + '% of ' + money2(s.seen) + ' = ' + money(s.target));
     }
 
     $('g-verdict').textContent = verdict;
@@ -1284,7 +1288,7 @@ function spread(items, gap, top, foot) {
   }
   if (document.fonts && document.fonts.ready) { document.fonts.ready.then(redraw); }
 
-  $('g-rule').textContent = 'On the money is within ' + pct0(GRADE.hit) + ' of the indifferent bet. Close is within ' + pct0(GRADE.close) + '.';
+  $('g-rule').textContent = 'On the money is within ' + pct0(GRADE.hit) + ' of the bet that makes them indifferent. Close is within ' + pct0(GRADE.close) + '.';
   buildSizes();
   render();
   gameScore();
