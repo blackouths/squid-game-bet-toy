@@ -417,6 +417,13 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
         <section aria-labelledby="h-practice">
           <h2 id="h-practice">Leave them indifferent</h2>
           <p class="prose">Each hand, you bet the river into one opponent with a range built for a regular-poker bet size. Set the bet that makes calling and folding worth the same to them.</p>
+          <h3 id="h-method">Working it out in your head</h3>
+          <div class="read" aria-labelledby="h-method">
+            <p><b>1. Their swing</b> = the gap &divide; the players still without a button. Count one fewer if you need a button too. If they already have one, their swing is $0.</p>
+            <p><b>2. The extra</b> = the same share of that swing as your range's bet is of the pot. A range built for a 75% pot bet adds 75% of the swing.</p>
+            <p><b>3. Your bet</b> = the regular bet + the extra.</p>
+            <p id="g-swings"></p>
+          </div>
           <div class="hand" id="g-hand">
             <div class="hand-top"><b id="g-no"></b><span class="small" id="g-cap"></span></div>
             <div class="seats" id="g-seats" aria-hidden="true"></div>
@@ -707,6 +714,11 @@ function spread(items, gap, top, foot) {
     $('badge-bill').textContent = money(state.bill);
     $('game-line').textContent = 'The classic squid game: ' + state.players + ' players, ' + (state.players - 1) + ' buttons, one each. The last player without one pays a';
     $('g-gap').textContent = money2(m.gap);
+    /* The swings a student can learn by heart for this table: the gap over 1, 2, 3... players still without a button. */
+    var swings = [];
+    for (var left = 1; left <= state.players - 1; left++) { swings.push(money(m.gap / left)); }
+    $('g-swings').innerHTML = '<b>At this table</b> the gap is the ' + money(state.bill) + ' penalty plus one share of it, ' + money2(m.gap) +
+      '. So their swing is ' + swings.join(', ') + ' with 1 to ' + (state.players - 1) + ' players in that count.';
     Array.prototype.forEach.call(document.querySelectorAll('.pip'), function (el) {
       var k = Number(el.getAttribute('data-safe')), on = k <= safe;
       el.className = on ? 'pip on' : 'pip';
