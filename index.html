@@ -332,7 +332,7 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
           </div>
           <div class="bars">
             <div class="bar-row"><span>Without a button</span><div class="barline"><span class="seg-chips" id="seg-need-chips" aria-hidden="true"></span><span class="seg-swing" id="seg-need-swing" aria-hidden="true"></span><b id="bar-need"></b></div></div>
-            <div class="bar-row"><span>With a button</span><div class="barline"><span class="seg-chips" id="seg-safe-chips" aria-hidden="true"></span><b id="bar-safe"></b></div></div>
+            <div class="bar-row"><span id="lab-safe">With a button</span><div class="barline"><span class="seg-chips" id="seg-safe-chips" aria-hidden="true"></span><span class="seg-swing" id="seg-safe-swing" aria-hidden="true"></span><b id="bar-safe"></b></div></div>
           </div>
           <p class="note" id="bars-note"></p>
           <p class="prose" id="swing-text"></p>
@@ -387,7 +387,7 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
           </ul>
           <div class="read">
             <p><b>cEV bet</b> = <i>f</i> &times; pot, where <i>f</i> is the bet as a fraction of the pot. cEV is chip EV: the pot alone, with no swing</p>
-            <p><b>Swing</b> = EV if they win the pot &minus; EV if they lose it = (penalty + penalty &divide; (players &minus; 1)) &divide; <i>n</i>, where <i>n</i> is the number of players still without a button</p>
+            <p><b>Swing</b> = EV if they win the pot &minus; EV if they lose it = (penalty + penalty &divide; (players &minus; 1)) &divide; <i>n</i>, where <i>n</i> is the number of players still without a button after you win this pot</p>
             <p><b>Equivalent bet</b> = <i>f</i> &times; (pot + swing). For 2e and 3e, the geometric size worked out on pot + swing</p>
             <p><b>The cEV bet as a % of pot + swing</b> = bet &divide; (pot + swing)</p>
             <p><b>Minimum defence frequency (MDF)</b> = (pot + bettor's swing) &divide; (pot + bettor's swing + bet)</p>
@@ -472,7 +472,8 @@ function riverModel(inp) {
   var N = inp.players, X = inp.bill, m = inp.needing, P = inp.pot, r = inp.betShare;
   var share = X / (N - 1);          /* what each button holder collects at the end */
   var gap = X + share;              /* paying the bill against collecting a share */
-  var swing = gap / m;              /* a player without a button, against a player with one */
+  var left = inp.youNeed ? m - 1 : m; /* players still without a button if you win this pot */
+  var swing = gap / left;           /* a player without a button: against a player with one, or against one who also needs one */
   var b = P * r;
   function bluffEV(f, bettorSwing) { return f * (P + bettorSwing) - (1 - f) * b; }
   function callEV(x, callerSwing) { return x * (P + b + callerSwing) - (1 - x) * b; }
@@ -702,14 +703,15 @@ function spread(items, gap, top, foot) {
   function read() {
     state.players = clamp(Math.round(Number($('players').value) || 8), 3, 10);
     state.bill = clamp(Number($('bill').value) || 450, 1, 1000000);
-    state.needing = clamp(state.needing, 2, state.players - 1);
+    state.needing = clamp(state.needing, 2, state.players);
   }
 
   var model = null;
   function render() {
     read();
     if (builtFor !== state.players) { buildPips(); }
-    var m = riverModel({ players: state.players, bill: state.bill, needing: state.needing, pot: 600, betShare: 0.75 });
+    /* With nobody safe, you need a button too: their swing is then against a player who also needs one. */
+    var m = riverModel({ players: state.players, bill: state.bill, needing: state.needing, youNeed: state.needing === state.players, pot: 600, betShare: 0.75 });
     model = m;
     var safe = state.players - state.needing;
 
@@ -770,15 +772,23 @@ function spread(items, gap, top, foot) {
     /* Both bars are drawn to one scale. The longer one fills 78% of its row, which leaves room for the amount after it. */
     $('seg-need-chips').style.width = (pot / seen * 78) + '%';
     $('seg-need-swing').style.width = (S / seen * 78) + '%';
+    /* With nobody safe the second row is you: you need a button too, so you play for pot + the same swing. */
+    var both = state.needing === state.players;
+    $('lab-safe').textContent = both ? 'You, also without one' : 'With a button';
     $('seg-safe-chips').style.width = (pot / seen * 78) + '%';
+    $('seg-safe-swing').style.width = (both ? S / seen * 78 : 0) + '%';
     $('bar-need').textContent = money2(seen);
-    $('bar-safe').textContent = money2(pot);
+    $('bar-safe').textContent = money2(both ? seen : pot);
     $('bars-note').textContent = 'Grey is the pot. Blue is the swing, ' + pct1(S / seen) + ' of pot + swing on the flop.';
-    var collect = model.share, k = state.needing;
-    $('swing-text').textContent = 'With ' + k + ' of ' + state.players + ' players still without a button, one of them who loses this pot has a 1 in ' + k +
-      ' probability of losing the game. Swing = EV if they win the pot ' + MINUS + ' EV if they lose it = ' + money2(collect) + ' ' + MINUS + ' (1/' + k + ' × ' + MINUS + money(state.bill) +
-      ' + ' + (k - 1) + '/' + k + ' × ' + money2(collect) + ') = ' + money2(S) + '. It is the same on every street, so it is a large fraction of a small pot and a small fraction of a large one. ' +
-      'A player who already has a button collects ' + money2(collect) + ' whoever wins the pot, so their swing is $0.';
+    var collect = model.share, k = state.needing, n = both ? k - 1 : k;
+    $('swing-text').textContent = (both
+      ? 'With all ' + k + ' players still without a button, if you win this pot ' + n + ' are left without one, so the player you are up against has a 1 in ' + n
+      : 'With ' + k + ' of ' + state.players + ' players still without a button, one of them who loses this pot has a 1 in ' + k) +
+      ' probability of losing the game. Swing = EV if they win the pot ' + MINUS + ' EV if they lose it = ' + money2(collect) + ' ' + MINUS + ' (1/' + n + ' × ' + MINUS + money(state.bill) +
+      ' + ' + (n - 1) + '/' + n + ' × ' + money2(collect) + ') = ' + money2(S) + '. It is the same on every street, so it is a large fraction of a small pot and a small fraction of a large one. ' +
+      (both
+        ? 'You need a button too, so your swing against them is the same ' + money2(S) + ': both of you play for pot + swing.'
+        : 'A player who already has a button collects ' + money2(collect) + ' whoever wins the pot, so their swing is $0.');
 
     $('mode-equiv').setAttribute('aria-pressed', String(!like));
     $('mode-like').setAttribute('aria-pressed', String(like));
@@ -1270,7 +1280,7 @@ function spread(items, gap, top, foot) {
     if (!t || !t.getAttribute || !t.hasAttribute('data-safe')) { return; }
     /* Clicking a square makes that many players safe; clicking the last safe one takes it back. */
     var k = Number(t.getAttribute('data-safe')), safe = state.players - state.needing;
-    var next = clamp(k === safe ? k - 1 : k, 1, state.players - 2);
+    var next = clamp(k === safe ? k - 1 : k, 0, state.players - 2);
     state.needing = state.players - next;
     render();
   });
