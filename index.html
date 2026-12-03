@@ -318,6 +318,13 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
           <div class="pips" id="pips" role="group" aria-labelledby="pips-lab"></div>
           <div class="pip-cap" id="pip-cap"></div>
         </div>
+        <div class="ctl">
+          <div class="lab" id="you-lab">You</div>
+          <div class="toggle" role="group" aria-labelledby="you-lab">
+            <button type="button" id="you-safe" aria-pressed="true">Have a button</button>
+            <button type="button" id="you-need" aria-pressed="false">Still need one</button>
+          </div>
+        </div>
       </aside>
 
       <div class="main">
@@ -494,7 +501,7 @@ function riverModel(inp) {
     s.callAtRegular = callEV(regular.equity, s.callerSwing);
   });
   return {
-    share: share, gap: gap, swing: swing, bet: b, pot: P,
+    share: share, gap: gap, swing: swing, bet: b, pot: P, youNeed: !!inp.youNeed, left: left,
     regular: regular, noButtonBets: noButtonBets, buttonBets: buttonBets,
     bluffEV: bluffEV, callEV: callEV,
     /* The player without a button sees a pot of P + swing. */
@@ -687,7 +694,7 @@ function spread(items, gap, top, foot) {
     return '<span class="was">' + baseText + ' ' + ARROW + '</span> <b>' + nextText + '</b>' + (relText ? ' <span class="rel">(' + relText + ')</span>' : '');
   }
 
-  var state = { players: 8, bill: 450, needing: 4 };
+  var state = { players: 8, bill: 450, needing: 4, youNeed: false };   /* youNeed: you are one of the players still without a button */
   var builtFor = 0;
 
   /* One disc per player: filled has a button, open still needs one. */
@@ -710,8 +717,9 @@ function spread(items, gap, top, foot) {
   function render() {
     read();
     if (builtFor !== state.players) { buildPips(); }
-    /* With nobody safe, you need a button too: their swing is then against a player who also needs one. */
-    var m = riverModel({ players: state.players, bill: state.bill, needing: state.needing, youNeed: state.needing === state.players, pot: 600, betShare: 0.75 });
+    /* If you need a button too (always so with nobody safe), their swing is against a player who also needs one. */
+    var youNeed = state.youNeed || state.needing === state.players;
+    var m = riverModel({ players: state.players, bill: state.bill, needing: state.needing, youNeed: youNeed, pot: 600, betShare: 0.75 });
     model = m;
     var safe = state.players - state.needing;
 
@@ -730,6 +738,9 @@ function spread(items, gap, top, foot) {
       el.setAttribute('aria-label', 'Player ' + k + (on ? ' has a button' : ' still needs a button'));
     });
     $('pip-cap').textContent = safe + ' safe' + DOT + state.needing + ' need one';
+    $('you-safe').setAttribute('aria-pressed', String(!youNeed));
+    $('you-need').setAttribute('aria-pressed', String(youNeed));
+    $('you-safe').disabled = safe === 0;   /* with nobody safe you cannot have a button */
 
     renderStreets();
   }
@@ -773,7 +784,7 @@ function spread(items, gap, top, foot) {
     $('seg-need-chips').style.width = (pot / seen * 78) + '%';
     $('seg-need-swing').style.width = (S / seen * 78) + '%';
     /* With nobody safe the second row is you: you need a button too, so you play for pot + the same swing. */
-    var both = state.needing === state.players;
+    var both = model.youNeed;
     $('lab-safe').textContent = both ? 'You, also without one' : 'With a button';
     $('seg-safe-chips').style.width = (pot / seen * 78) + '%';
     $('seg-safe-swing').style.width = (both ? S / seen * 78 : 0) + '%';
@@ -781,11 +792,15 @@ function spread(items, gap, top, foot) {
     $('bar-safe').textContent = money2(both ? seen : pot);
     $('bars-note').textContent = 'Grey is the pot. Blue is the swing, ' + pct1(S / seen) + ' of pot + swing on the flop.';
     var collect = model.share, k = state.needing, n = both ? k - 1 : k;
+    var loseEV = n === 1 ? MINUS + money(state.bill) : '1/' + n + ' × ' + MINUS + money(state.bill) + ' + ' + (n - 1) + '/' + n + ' × ' + money2(collect);
     $('swing-text').textContent = (both
-      ? 'With all ' + k + ' players still without a button, if you win this pot ' + n + ' are left without one, so the player you are up against has a 1 in ' + n
-      : 'With ' + k + ' of ' + state.players + ' players still without a button, one of them who loses this pot has a 1 in ' + k) +
-      ' probability of losing the game. Swing = EV if they win the pot ' + MINUS + ' EV if they lose it = ' + money2(collect) + ' ' + MINUS + ' (1/' + n + ' × ' + MINUS + money(state.bill) +
-      ' + ' + (n - 1) + '/' + n + ' × ' + money2(collect) + ') = ' + money2(S) + '. It is the same on every street, so it is a large fraction of a small pot and a small fraction of a large one. ' +
+      ? (n === 1
+        ? 'With two players still without a button, you and them, if you win this pot they are the last without one and lose the game'
+        : 'With ' + (k === state.players ? 'all ' + k : k + ' of ' + state.players) + ' players still without a button, you among them, if you win this pot ' + n +
+          ' are left without one, so the player you are up against has a 1 in ' + n + ' probability of losing the game')
+      : 'With ' + k + ' of ' + state.players + ' players still without a button, one of them who loses this pot has a 1 in ' + k + ' probability of losing the game') +
+      '. Swing = EV if they win the pot ' + MINUS + ' EV if they lose it = ' + money2(collect) + ' ' + MINUS + ' (' + loseEV + ') = ' + money2(S) +
+      '. It is the same on every street, so it is a large fraction of a small pot and a small fraction of a large one. ' +
       (both
         ? 'You need a button too, so your swing against them is the same ' + money2(S) + ': both of you play for pot + swing.'
         : 'A player who already has a button collects ' + money2(collect) + ' whoever wins the pot, so their swing is $0.');
@@ -1284,6 +1299,8 @@ function spread(items, gap, top, foot) {
     state.needing = state.players - next;
     render();
   });
+  $('you-safe').addEventListener('click', function () { state.youNeed = false; render(); });
+  $('you-need').addEventListener('click', function () { state.youNeed = true; render(); });
   var pending = false;
   function redraw() {
     if (pending) { return; }
