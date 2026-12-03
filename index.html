@@ -41,19 +41,20 @@ img { max-width: 100%; }
   --accent: #1f4fd8;
   --mark: #ffe45c;
   --mark-ring: #ffe45c;
+  --suit: #c8102e;
   --sans: Archivo, "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #16181a; --ink: #f1f2f3; --ink-2: #d2d5d9; --mute: #a1a7ae; --rule: #3a3f45; --soft: #202327;
-    --regular: #8a9099; --faint: #4d535a; --accent: #8cabff; --mark: #7a6408; --mark-ring: #c9a70a;
+    --regular: #8a9099; --faint: #4d535a; --accent: #8cabff; --mark: #7a6408; --mark-ring: #c9a70a; --suit: #ff8a8a;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --paper: #16181a; --ink: #f1f2f3; --ink-2: #d2d5d9; --mute: #a1a7ae; --rule: #3a3f45; --soft: #202327;
-  --regular: #8a9099; --faint: #4d535a; --accent: #8cabff; --mark: #7a6408; --mark-ring: #c9a70a;
+  --regular: #8a9099; --faint: #4d535a; --accent: #8cabff; --mark: #7a6408; --mark-ring: #c9a70a; --suit: #ff8a8a;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -95,7 +96,7 @@ h1 { font-weight: 800; font-size: clamp(2rem, 6vw, 2.9rem); line-height: 1.03; l
 .tabs button[aria-selected="true"] { font-weight: 700; color: var(--ink); border-bottom-color: var(--ink); }
 
 .view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px 48px; min-width: 0; padding-top: 6px; }
-.practice .rail { order: 2; }
+.practice .rail, .play .rail { order: 2; }
 .rail { display: grid; gap: 18px; align-content: start; align-self: start; min-width: 0; }
 .ctl { display: grid; gap: 8px; min-width: 0; }
 .ctl-top { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
@@ -260,6 +261,28 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
 .verdict b { font-weight: 800; font-size: 1.75rem; line-height: 1.1; letter-spacing: -0.01em; }
 .verdict b.hit { color: var(--accent); }
 .verdict span { font-weight: 500; color: var(--mute); }
+/* Play a hand: the cards, the sizes to pick from, and the hand set out street by street at the end. */
+.cards-row { display: flex; flex-wrap: wrap; gap: 12px 32px; }
+.cardset { display: grid; gap: 6px; }
+.cardset small { font-size: 0.8125rem; font-weight: 600; color: var(--mute); }
+.cards { display: flex; gap: 6px; }
+#p-board .card:nth-child(4), #p-board .card:nth-child(5) { margin-left: 8px; }
+.card { display: grid; align-content: center; justify-items: center; gap: 1px; width: 2.6rem; height: 3.6rem; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--paper); color: var(--ink); line-height: 1; }
+.card b { font-size: 1.125rem; font-weight: 800; }
+.card span { font-size: 1.125rem; }
+.card.red { color: var(--suit); }
+.card.down { border-style: dashed; border-color: var(--faint); background: var(--soft); }
+.street-line { font-weight: 700; }
+.presets button[aria-pressed="true"] { background: var(--mark); }
+.sizing .step { font-weight: 700; }
+.sizing input[type="number"] {
+  font: inherit; font-size: 1.25rem; font-weight: 700; color: var(--ink); width: 9rem; padding: 7px 10px; text-align: right;
+  border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: var(--soft);
+}
+.ledger td { padding: 8px; text-align: right; white-space: nowrap; }
+.ledger thead th { text-align: right; }
+.ledger thead th:first-child { text-align: left; }
+.ledger td.hit { color: var(--accent); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   .result { animation: none; }
   .switch i::after { transition: none; }
@@ -279,7 +302,7 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
 @media (min-width: 1000px) {
   .view { grid-template-columns: 270px minmax(0, 1fr); }
   .rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 18px); }
-  .practice .rail { order: 0; }
+  .practice .rail, .play .rail { order: 0; }
 }
 </style>
 </head>
@@ -287,7 +310,7 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
 <div class="page">
   <header class="head">
     <h1>Squid Game Bet Toy</h1>
-    <p class="sub"><span id="game-line"></span> <span class="hl"><span id="badge-bill"></span> penalty</span>. Winning a pot can also win you a button, so the same pot is worth more to the player who still needs one. Follow a bet over three streets, then try the river toy game.</p>
+    <p class="sub"><span id="game-line"></span> <span class="hl"><span id="badge-bill"></span> penalty</span>. Winning a pot can also win you a button, so the same pot is worth more to the player who still needs one. Follow a bet over three streets, try the river toy game, or play a hand.</p>
     <div class="setup">
       <div class="game" role="group" aria-label="Your table">
         <span class="field"><label for="players">Players</label><input type="number" id="players" min="3" max="10" step="1" value="8" inputmode="numeric"></span>
@@ -298,9 +321,10 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
   </header>
 
   <div class="bar">
-    <div class="tabs" id="tabs" role="tablist" aria-label="Three streets or the river toy game">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Three streets, the river toy game, or a hand">
       <button type="button" role="tab" id="tab-streets" aria-controls="view-streets" aria-selected="true">Three streets</button>
       <button type="button" role="tab" id="tab-practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">River toy game</button>
+      <button type="button" role="tab" id="tab-hand" aria-controls="view-hand" aria-selected="false" tabindex="-1">Play a hand</button>
     </div>
   </div>
 
@@ -470,6 +494,70 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
         </section>
       </div>
     </div>
+
+    <div class="view play" id="view-hand" role="tabpanel" aria-labelledby="tab-hand" hidden>
+      <aside class="rail" aria-label="Your hands">
+        <dl class="score">
+          <div><dt>Hands played</dt><dd id="p-hands"></dd></div>
+          <div><dt>Bets made</dt><dd id="p-bets"></dd></div>
+          <div><dt>On the money</dt><dd id="p-hits"></dd></div>
+          <div><dt>Average miss</dt><dd id="p-miss"></dd></div>
+        </dl>
+        <p class="small" id="p-rule"></p>
+        <div class="ctl">
+          <button type="button" class="switch" id="p-hint" role="switch" aria-checked="false"><span>Show their swing</span><i aria-hidden="true"></i></button>
+          <p class="small">An easier game: their swing is worked out for you.</p>
+        </div>
+        <div class="ref"><span>The difference between winning the game and losing it</span><b id="p-gap"></b></div>
+        <button type="button" class="ghost" id="p-reset">Start over</button>
+      </aside>
+
+      <div class="main">
+        <section aria-labelledby="h-play">
+          <h2 id="h-play">Play a hand</h2>
+          <p class="prose">You are dealt two cards and bet the flop, turn and river into one opponent, who calls. On each street, pick a cEV bet size, then set your squid bet in $: the bet that leaves them indifferent once their swing is counted, <i>f</i> &times; (pot + their swing). The hand goes on at that bet. Your range is polarised and balanced for the cEV size you pick; your two cards are one hand in it.</p>
+          <div class="hand" id="p-hand">
+            <div class="hand-top"><b id="p-no"></b><span class="small" id="p-cap"></span></div>
+            <div class="seats" id="p-seats" aria-hidden="true"></div>
+            <p class="status" id="p-status"></p>
+            <div class="cards-row">
+              <div class="cardset"><small>Your hand</small><div class="cards" id="p-hole"></div></div>
+              <div class="cardset"><small>Board</small><div class="cards" id="p-board"></div></div>
+            </div>
+            <p class="street-line" id="p-street"></p>
+            <div class="pot" id="p-sum">
+              <div class="t"><small>Pot</small><b id="p-chips"></b></div>
+              <span class="op" aria-hidden="true">+</span>
+              <div class="t swing" id="p-swing-t"><small>Their swing</small><b id="p-swing"></b></div>
+              <span class="op" aria-hidden="true">=</span>
+              <div class="t sum" id="p-seen-t"><small>Pot + their swing</small><b id="p-seen"></b></div>
+            </div>
+            <div class="sizing" id="p-sizing">
+              <div class="step" id="p-size-lab">1. Your cEV bet size</div>
+              <div class="presets" id="p-sizes" role="group" aria-labelledby="p-size-lab"></div>
+              <div class="bet-sub" id="p-cev"></div>
+              <label class="step" for="p-bet">2. Your squid bet, $</label>
+              <div class="sizing-row">
+                <input type="number" id="p-bet" min="1" step="1" inputmode="numeric">
+                <button type="button" class="go" id="p-go">Bet</button>
+              </div>
+            </div>
+            <div class="result" id="p-result" hidden>
+              <div class="verdict"><b id="p-verdict"></b><span id="p-off"></span></div>
+              <div class="read" id="p-working"></div>
+              <div><button type="button" class="go" id="p-next"></button></div>
+            </div>
+            <div class="result" id="p-end" hidden>
+              <h3>The hand, street by street</h3>
+              <div class="tbl-wide"><table class="sizes ledger" id="p-table"></table></div>
+              <p class="prose" id="p-total"></p>
+              <div><button type="button" class="go" id="p-again">Next hand</button></div>
+            </div>
+            <p class="sr" id="p-say" role="status"></p>
+          </div>
+        </section>
+      </div>
+    </div>
   </main>
 </div>
 
@@ -529,6 +617,11 @@ function gradeBet(bet, target) {
   var miss = bet / target - 1, a = Math.abs(miss);
   return { miss: miss, band: a <= GRADE.hit ? 'hit' : a <= GRADE.close ? 'close' : miss < 0 ? 'small' : 'big' };
 }
+/* Pots come in round amounts: a tenth of the penalty, rounded to 1, 2 or 5 times a power of ten. */
+function potUnit(bill) {
+  var tenth = bill / 10, base = Math.pow(10, Math.floor(Math.log(tenth) / Math.LN10 + 1e-9)), f = tenth / base;
+  return Math.max(1, (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * base);
+}
 /* One hand of the game for a table. rnd is a 0-to-1 random source, so a test can replay hands. */
 var PRACTICE_SIZES = [[0.33, 2], [0.5, 3], [0.66, 2], [0.75, 4], [1, 3], [1.25, 1], [1.5, 2]];
 function dealSpot(players, bill, rnd) {
@@ -545,8 +638,7 @@ function dealSpot(players, bill, rnd) {
   if (safe >= 1) { kinds.push([[false, true], 42]); kinds.push([[true, false], 20]); }
   if (safe >= 2) { kinds.push([[false, false], 14]); }
   var kind = pick(kinds), share = pick(PRACTICE_SIZES);
-  var tenth = bill / 10, base = Math.pow(10, Math.floor(Math.log(tenth) / Math.LN10 + 1e-9)), f = tenth / base;
-  var unit = Math.max(1, (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * base);   /* pots come in round amounts */
+  var unit = potUnit(bill);
   var swing = sizingSpot({ players: players, bill: bill, needing: needing, youNeed: kind[0], oppNeeds: kind[1], pot: 0, share: share }).swing;
   var floor = Math.ceil(swing / 0.9 / unit) * unit;                         /* keep the swing under 90% of the pot */
   var pot = Math.max(unit, floor, Math.round(bill * (0.6 + rnd() * 3.9) / unit) * unit);
@@ -571,6 +663,25 @@ function namedBet(size, pot, stack) {
   return Math.min(stack, share * pot);
 }
 function namedOn(size, street) { return !size.streets || 3 - street >= size.streets; }   /* street: 0 flop, 1 turn, 2 river */
+
+/* Play a hand. A stage and a pairing (dealt as in the river toy game), a pot on the flop, an effective stack, and the
+   cards: two for you and a board of five. You bet each street into one opponent, who calls. The cards set the scene;
+   the sums are the model's, for a polarised range balanced for the cEV size you pick. rnd is a 0-to-1 random source. */
+var RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'], SUITS = ['s', 'h', 'd', 'c'];
+function dealHand(players, bill, rnd) {
+  var spot = dealSpot(players, bill, rnd), unit = potUnit(bill), deck = [], i;
+  var pot = Math.max(unit, Math.round(bill * (0.4 + rnd() * 1.2) / unit) * unit);          /* the pot on the flop */
+  var stack = Math.max(2 * pot, Math.round(pot * (4 + rnd() * 12) / (10 * unit)) * 10 * unit);   /* 4 to 16 times the pot */
+  RANKS.forEach(function (r) { SUITS.forEach(function (s) { deck.push(r + s); }); });
+  for (i = deck.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), c = deck[i]; deck[i] = deck[j]; deck[j] = c; }
+  var swing = sizingSpot({ players: players, bill: bill, needing: spot.needing, youNeed: spot.youNeed, oppNeeds: spot.oppNeeds, pot: pot, share: 0 }).swing;
+  return { players: players, bill: bill, needing: spot.needing, youNeed: spot.youNeed, oppNeeds: spot.oppNeeds,
+           pot: pot, stack: stack, swing: swing, hole: deck.slice(0, 2), board: deck.slice(2, 7) };
+}
+/* One street: the cEV bet for a named size, and the squid bet, the same size taken on pot + their swing. */
+function handStreet(size, pot, stack, swing) {
+  return { pot: pot, stack: stack, seen: pot + swing, cev: namedBet(size, pot, stack), target: namedBet(size, pot + swing, stack) };
+}
 /* inp: pot (chips on the flop), stack, swing, picks (which named bet goes in on the flop, turn and river).
    Two lines run side by side: regular bets, and their equivalents, whose chips grow faster. */
 function streetsModel(inp) {
@@ -726,6 +837,7 @@ function spread(items, gap, top, foot) {
     $('badge-bill').textContent = money(state.bill);
     $('game-line').textContent = 'The classic squid game: ' + state.players + ' players, ' + (state.players - 1) + ' buttons, one each. The last player without one pays a';
     $('g-gap').textContent = money2(m.gap);
+    $('p-gap').textContent = money2(m.gap);
     /* The swings a student can learn by heart for this table: the gap over 1, 2, 3... players still without a button. */
     var swings = [];
     for (var left = 1; left <= state.players - 1; left++) { swings.push(money(m.gap / left)); }
@@ -1125,6 +1237,21 @@ function spread(items, gap, top, foot) {
     ['g-bet', 'g-down', 'g-up', 'g-regular', 'g-go'].forEach(function (id) { $(id).disabled = on; });
   }
 
+  /* A dealt table: one disc per player (filled has a button) with you and them marked, a caption, and who needs one. */
+  function tableView(d) {
+    var N = d.players, safe = N - d.needing, html = '';
+    var you = d.youNeed ? safe : 0, them = d.oppNeeds ? N - 1 : safe - 1;
+    for (var i = 0; i < N; i++) {
+      html += '<div class="seat' + (i < safe ? ' on' : '') + (i === you || i === them ? ' in' : '') + '"><i></i><small>' + (i === you ? 'You' : i === them ? 'Them' : '') + '</small></div>';
+    }
+    return {
+      seats: html,
+      cap: N + ' players' + DOT + (safe ? safe + ' safe' : 'nobody safe yet') + DOT + d.needing + ' need one',
+      status: '<span><i' + (d.youNeed ? '' : ' class="on"') + '></i>You ' + (d.youNeed ? 'still need a button' : 'have a button') + '</span> ' +
+        '<span><i' + (d.oppNeeds ? '' : ' class="on"') + '></i>They ' + (d.oppNeeds ? 'still need a button' : 'have a button') + '</span>'
+    };
+  }
+
   function newHand(keepNumber) {
     var d = null, last = game.deal, tries = 0;
     var first = keepNumber ? game.no === 1 : game.no === 0;   /* a session opens on the main case: you have a button, they need one */
@@ -1139,16 +1266,11 @@ function spread(items, gap, top, foot) {
     game.done = false;
     if (!keepNumber) { game.no += 1; }
 
-    var N = d.players, safe = N - d.needing, pct = Math.round(d.share * 100);
-    var you = d.youNeed ? safe : 0, them = d.oppNeeds ? N - 1 : safe - 1, html = '';
-    for (var i = 0; i < N; i++) {
-      html += '<div class="seat' + (i < safe ? ' on' : '') + (i === you || i === them ? ' in' : '') + '"><i></i><small>' + (i === you ? 'You' : i === them ? 'Them' : '') + '</small></div>';
-    }
-    $('g-seats').innerHTML = html;
+    var pct = Math.round(d.share * 100), tv = tableView(d);
+    $('g-seats').innerHTML = tv.seats;
     $('g-no').textContent = 'Hand ' + game.no;
-    $('g-cap').textContent = N + ' players' + DOT + (safe ? safe + ' safe' : 'nobody safe yet') + DOT + d.needing + ' need one';
-    $('g-status').innerHTML = '<span><i' + (d.youNeed ? '' : ' class="on"') + '></i>You ' + (d.youNeed ? 'still need a button' : 'have a button') + '</span> ' +
-      '<span><i' + (d.oppNeeds ? '' : ' class="on"') + '></i>They ' + (d.oppNeeds ? 'still need a button' : 'have a button') + '</span>';
+    $('g-cap').textContent = tv.cap;
+    $('g-status').innerHTML = tv.status;
     $('g-range').innerHTML = 'Your range is balanced for a cEV bet of <b>' + pct + '% of pot</b>, <b>' + money(s.regular) + '</b> here: a bluff-to-value ratio of <b>' + Math.round(s.per100) + ' bluffs per 100 value bets</b>.';
     $('g-bet').value = pct;
     $('g-result').hidden = true;
@@ -1212,7 +1334,7 @@ function spread(items, gap, top, foot) {
   }
 
   $('g-bet').addEventListener('input', gameReadout);
-  $('g-bet').addEventListener('keydown', function (e) { if (e.key === 'Enter') { answer(); } });
+  $('g-bet').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); answer(); } });
   $('g-down').addEventListener('click', function () { $('g-bet').value = Number($('g-bet').value) - 1; gameReadout(); });
   $('g-up').addEventListener('click', function () { $('g-bet').value = Number($('g-bet').value) + 1; gameReadout(); });
   $('g-regular').addEventListener('click', function () { $('g-bet').value = Math.round(game.deal.share * 100); gameReadout(); });
@@ -1231,6 +1353,219 @@ function spread(items, gap, top, foot) {
     game.no = 0; game.hands = 0; game.hits = 0; game.missSum = 0; game.streak = 0; game.best = 0;
     gameScore();
     newHand(false);
+  });
+
+  /* ---------- Play a hand ---------- */
+  /* One hand, street by street: pick a cEV size, set the squid bet in $, see the working; they call and the next card
+     comes. The hand goes on at the squid bet, so a miss on the flop does not carry into the turn's sums. */
+  var SUIT_SIGN = { s: '&spades;', h: '&hearts;', d: '&diams;', c: '&clubs;' };
+  var SUIT_NAME = { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' };
+  var RANK_NAME = { A: 'ace', K: 'king', Q: 'queen', J: 'jack' };
+  var play = { no: 0, hands: 0, bets: 0, hits: 0, missSum: 0, hint: false, deal: null, t: 0, pot: 0, stack: 0, size: -1, answered: false, over: false, log: [] };
+
+  function cardHTML(c, open) {
+    if (!open) { return '<span class="card down" aria-label="card not dealt yet" role="img"></span>'; }
+    var r = c.slice(0, -1), su = c.slice(-1);
+    return '<span class="card' + (su === 'h' || su === 'd' ? ' red' : '') + '" role="img" aria-label="' + (RANK_NAME[r] || r) + ' of ' + SUIT_NAME[su] + '">' +
+      '<b>' + r + '</b><span aria-hidden="true">' + SUIT_SIGN[su] + '</span></span>';
+  }
+  function playBoard() {
+    var shown = play.over ? 5 : 3 + play.t;   /* flop 3 cards, turn 4, river 5 */
+    $('p-board').innerHTML = play.deal.board.map(function (c, i) { return cardHTML(c, i < shown); }).join('');
+  }
+  function playScore() {
+    $('p-hands').textContent = play.hands;
+    $('p-bets').textContent = play.bets;
+    $('p-hits').textContent = play.hits;
+    $('p-miss').textContent = play.bets ? pct1(play.missSum / play.bets) : 'no bets yet';
+    $('p-miss').className = play.bets ? '' : 'none';
+  }
+  function playTiles() {
+    var d = play.deal, open = play.answered || play.hint;
+    $('p-chips').textContent = money2(play.pot);
+    $('p-swing').textContent = open ? money2(d.swing) : '?';
+    $('p-swing-t').className = 't swing' + (open ? '' : ' ask');
+    $('p-seen').textContent = play.answered ? money2(play.pot + d.swing) : '?';
+    $('p-seen-t').className = 't sum' + (play.answered ? '' : ' ask');
+  }
+  function playReadout() {
+    var z = NAMED_SIZES[play.size], v = Number($('p-bet').value);
+    if (!z) {
+      $('p-cev').textContent = 'Pick a size to see its cEV bet.';
+      $('p-go').disabled = true;
+      $('p-go').textContent = 'Bet';
+      return;
+    }
+    var cev = namedBet(z, play.pot, play.stack);
+    $('p-cev').innerHTML = 'cEV bet <b>' + money(cev) + '</b>' + DOT + pct0(cev / play.pot) + ' of the ' + money(play.pot) + ' pot' + (cev >= play.stack - 0.005 ? DOT + 'all in' : '');
+    $('p-go').disabled = play.answered || !(v > 0);
+    $('p-go').textContent = v > 0 ? 'Bet ' + money(Math.min(v, play.stack)) + (v >= play.stack ? ', all in' : '') : 'Bet';
+  }
+  function playLock(on) {
+    Array.prototype.forEach.call($('p-sizes').querySelectorAll('button'), function (b) { b.disabled = on; });
+    $('p-bet').disabled = on;
+    if (on) { $('p-go').disabled = true; }
+  }
+
+  /* The street on the table: its cards, the pot and stack, and the sizes that can be bet with this many streets to come. */
+  function playStreet() {
+    var html = '';
+    playBoard();
+    $('p-street').textContent = STREETS[play.t] + DOT + 'pot ' + money(play.pot) + DOT + 'effective stack ' + money(play.stack);
+    NAMED_SIZES.forEach(function (z, i) {
+      if (!namedOn(z, play.t)) { return; }
+      html += '<button type="button" data-psize="' + i + '" aria-pressed="' + String(play.size === i) + '">' + z.id + '</button>';
+    });
+    $('p-sizes').innerHTML = html;
+    $('p-sum').hidden = false;
+    $('p-sizing').hidden = false;
+    $('p-result').hidden = true;
+    playLock(false);
+    playTiles();
+    playReadout();
+  }
+
+  function playNew(keepNumber) {
+    var d = null, tries = 0, first = keepNumber ? play.no === 1 : play.no === 0;   /* a session opens on the main case: you have a button, they need one */
+    do { d = dealHand(state.players, state.bill, Math.random); tries += 1; } while (tries < 40 && first && (d.youNeed || !d.oppNeeds));
+    play.deal = d; play.t = 0; play.pot = d.pot; play.stack = d.stack; play.size = -1; play.answered = false; play.over = false; play.log = [];
+    if (!keepNumber) { play.no += 1; }
+    var tv = tableView(d);
+    $('p-no').textContent = 'Hand ' + play.no;
+    $('p-cap').textContent = tv.cap;
+    $('p-seats').innerHTML = tv.seats;
+    $('p-status').innerHTML = tv.status;
+    $('p-hole').innerHTML = d.hole.map(function (c) { return cardHTML(c, true); }).join('');
+    $('p-bet').value = '';
+    $('p-end').hidden = true;
+    $('p-say').textContent = '';
+    playStreet();
+  }
+
+  function playAnswer() {
+    var z = NAMED_SIZES[play.size], v = Number($('p-bet').value);
+    if (play.answered || play.over || !z || !(v > 0)) { return; }
+    var d = play.deal, st = handStreet(z, play.pot, play.stack, d.swing);
+    var bet = Math.min(v, play.stack), g = gradeBet(bet, st.target);
+    play.answered = true;
+    play.bets += 1;
+    play.missSum += Math.abs(g.miss);
+    if (g.band === 'hit') { play.hits += 1; }
+    play.log.push({ street: STREETS[play.t], size: z.id, pot: play.pot, cev: st.cev, target: st.target, bet: bet, miss: g.miss, band: g.band });
+
+    var verdict = { hit: 'On the money', close: 'Close', small: 'Too small', big: 'Too big' }[g.band];
+    var off = Math.abs(g.miss) < 0.0005 ? 'exact' : pct1(Math.abs(g.miss)) + (g.miss < 0 ? ' under' : ' over');
+    var capped = !z.allIn && st.target >= play.stack - 0.005, lines = [];
+    if (!d.oppNeeds) {
+      lines.push('<b>Their swing</b> is $0: they already have a button. So the squid bet is the cEV bet, ' + money(st.cev) + '.');
+      if (d.youNeed) { lines.push('Your own swing changes their minimum defence frequency against your bet. It does not change the bet that makes them indifferent.'); }
+    } else {
+      var collect = d.bill / (d.players - 1), gap = d.bill + collect, n = d.youNeed ? d.needing - 1 : d.needing;
+      lines.push('<b>Winning the game against losing it</b> = ' + money2(collect) + ' + ' + money(d.bill) + ' = ' + money2(gap));
+      if (!d.youNeed) {
+        lines.push('<b>Their swing</b>: ' + d.needing + ' players still need a button, so ' + money2(gap) + ' ÷ ' + d.needing + ' = ' + money2(d.swing));
+      } else if (n === 1) {
+        lines.push('<b>Their swing</b>: you both need a button. If you win this pot, they are the last player without one, so their swing is the whole ' + money2(d.swing));
+      } else {
+        lines.push('<b>Their swing</b>: you both need a button. If you win this pot, they are one of ' + n + ' still without one, so ' + money2(gap) + ' ÷ ' + n + ' = ' + money2(d.swing));
+      }
+      lines.push('<b>Pot + their swing</b> = ' + money(play.pot) + ' + ' + money2(d.swing) + ' = ' + money2(st.seen));
+      if (z.allIn) {
+        lines.push('<b>All in</b> is your whole stack, ' + money(play.stack) + ', whatever the swing.');
+      } else if (z.streets) {
+        var geo = (Math.pow((st.seen + 2 * play.stack) / st.seen, 1 / z.streets) - 1) / 2;
+        lines.push('<b>Squid bet</b> = ' + z.id + ' worked out on pot + their swing: the same % of pot on each of ' + z.streets + ' streets puts ' + money(play.stack) +
+          ' in from ' + money2(st.seen) + ' at ' + pct1(geo) + ' of pot, so ' + pct1(geo) + ' of ' + money2(st.seen) + ' = ' + money(st.target));
+      } else {
+        lines.push('<b>Squid bet</b> = ' + pct0(z.share) + ' of ' + money2(st.seen) + ' = ' + money(Math.min(z.share * st.seen, 1e15)) + (capped ? ', more than your stack' : ''));
+        if (!capped) { lines.push('<b>Shortcut</b>: the cEV bet + ' + pct0(z.share) + ' of their swing = ' + money(st.cev) + ' + ' + money(z.share * d.swing) + ' = ' + money(st.target)); }
+      }
+      if (capped) { lines.push('That is all of your stack, so the squid bet is all in: ' + money(st.target) + '.'); }
+    }
+    var nextPot = play.pot + 2 * st.target, left = play.stack - st.target, end = play.t === 2 || left < 0.5;
+    lines.push(play.t === 2
+      ? 'They call. The final pot is ' + money(play.pot) + ' + 2 × ' + money(st.target) + ' = ' + money(nextPot) + '.'
+      : 'They call, and the hand goes on at the squid bet: pot ' + money(play.pot) + ' + 2 × ' + money(st.target) + ' = ' + money(nextPot) +
+        (left < 0.5 ? ', with you all in.' : ', with ' + money(left) + ' behind.'));
+    play.nextPot = nextPot; play.nextStack = Math.max(0, left); play.end = end;
+
+    $('p-verdict').textContent = verdict;
+    $('p-verdict').className = g.band === 'hit' ? 'hit' : '';
+    $('p-off').textContent = off;
+    $('p-working').innerHTML = '<p>' + lines.join('</p><p>') + '</p>';
+    $('p-next').textContent = end ? 'See the whole hand' : 'Deal the ' + STREETS[play.t + 1].toLowerCase();
+    $('p-say').textContent = verdict + ', ' + off + '.';
+    playLock(true);
+    playTiles();
+    playScore();
+    $('p-result').hidden = false;
+    $('p-next').focus({ preventScroll: true });
+    $('p-result').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  }
+
+  function playNext() {
+    if (!play.answered) { return; }
+    play.pot = play.nextPot; play.stack = play.nextStack; play.answered = false; play.size = -1;
+    $('p-bet').value = '';
+    if (play.end) { playFinish(); return; }
+    play.t += 1;
+    playStreet();
+    $('p-hand').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  }
+
+  function playFinish() {
+    play.over = true;
+    play.hands += 1;
+    playScore();
+    playBoard();
+    $('p-street').textContent = 'Final pot ' + money(play.pot) + (play.stack < 0.5 ? DOT + 'all in' : DOT + money(play.stack) + ' behind');
+    $('p-sum').hidden = true;
+    $('p-sizing').hidden = true;
+    $('p-result').hidden = true;
+    var h = '<thead><tr><th scope="col">Street</th><th scope="col">Size</th><th scope="col">cEV bet</th><th scope="col">Squid bet</th><th scope="col">Your bet</th><th scope="col">Miss</th></tr></thead><tbody>';
+    var mine = 0, right = 0, hits = 0;
+    play.log.forEach(function (r) {
+      mine += r.bet; right += r.target; if (r.band === 'hit') { hits += 1; }
+      h += '<tr><th scope="row"><b>' + r.street + '</b><small>pot ' + money(r.pot) + '</small></th><td>' + r.size + '</td><td>' + money(r.cev) + '</td><td>' + money(r.target) +
+        '</td><td>' + money(r.bet) + '</td><td' + (r.band === 'hit' ? ' class="hit"' : '') + '>' + (Math.abs(r.miss) < 0.0005 ? 'exact' : (r.miss < 0 ? MINUS : '+') + pct1(Math.abs(r.miss))) + '</td></tr>';
+    });
+    $('p-table').innerHTML = h + '</tbody>';
+    $('p-total').innerHTML = 'Your bets came to <b>' + money(mine) + '</b> against <b>' + money(right) + '</b> for the squid bets that leave them indifferent' +
+      (right > 0 && Math.abs(mine - right) >= 0.5 ? ' (' + rel(right, mine) + ')' : '') + '. ' + hits + ' of ' + play.log.length + ' on the money.';
+    $('p-say').textContent = 'The hand is over. ' + hits + ' of ' + play.log.length + ' bets on the money.';
+    $('p-end').hidden = false;
+    $('p-again').focus({ preventScroll: true });
+    $('p-end').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  }
+
+  $('p-sizes').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-psize]') : null;
+    if (!b || play.answered || play.over) { return; }
+    play.size = Number(b.getAttribute('data-psize'));
+    Array.prototype.forEach.call($('p-sizes').querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    $('p-bet').value = Math.round(namedBet(NAMED_SIZES[play.size], play.pot, play.stack));   /* start from the cEV bet */
+    playReadout();
+    $('p-bet').focus();
+    $('p-bet').select();
+  });
+  $('p-bet').addEventListener('input', playReadout);
+  /* preventDefault: otherwise the same Enter press also lands on the button that answer() moves the focus to. */
+  $('p-bet').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); playAnswer(); } });
+  $('p-go').addEventListener('click', playAnswer);
+  $('p-next').addEventListener('click', playNext);
+  $('p-again').addEventListener('click', function () {
+    playNew(false);
+    $('p-hand').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  });
+  $('p-hint').addEventListener('click', function () {
+    play.hint = !play.hint;
+    $('p-hint').setAttribute('aria-checked', String(play.hint));
+    if (!play.over) { playTiles(); }
+  });
+  $('p-reset').addEventListener('click', function () {
+    play.no = 0; play.hands = 0; play.bets = 0; play.hits = 0; play.missSum = 0;
+    playScore();
+    playNew(false);
   });
 
   /* ---------- Light and dark ---------- */
@@ -1263,7 +1598,7 @@ function spread(items, gap, top, foot) {
   showTheme();
 
   /* ---------- Tabs ---------- */
-  var VIEWS = ['streets', 'practice'];
+  var VIEWS = ['streets', 'practice', 'hand'];
   function show(name, focusTab) {
     VIEWS.forEach(function (v) {
       var on = v === name, tab = $('tab-' + v);
@@ -1273,7 +1608,7 @@ function spread(items, gap, top, foot) {
       if (on && focusTab) { tab.focus(); }
     });
     try { history.replaceState(null, '', name === 'streets' ? location.pathname + location.search : '#' + name); } catch (e) { /* the address cannot change inside some frames */ }
-    if (name === 'practice') { strip(); } else { fade(); }   /* drawings measure their own width, so they are made again once they can be seen */
+    if (name === 'practice') { strip(); } else if (name === 'streets') { fade(); }   /* drawings measure their own width, so they are made again once they can be seen */
   }
   VIEWS.forEach(function (v) { $('tab-' + v).addEventListener('click', function () { show(v, false); }); });
   $('tabs').addEventListener('keydown', function (e) {
@@ -1288,6 +1623,7 @@ function spread(items, gap, top, foot) {
     $(id).addEventListener('input', function () {
       render();
       if (!game.done) { newHand(true); }   /* a new table: the hand on the table is dealt again, unless it has already been played */
+      if (!play.over && !play.log.length && !play.answered) { playNew(true); }
     });
   });
   document.addEventListener('click', function (e) {
@@ -1320,7 +1656,11 @@ function spread(items, gap, top, foot) {
   render();
   gameScore();
   newHand(false);
+  $('p-rule').textContent = $('g-rule').textContent;
+  playScore();
+  playNew(false);
   if (location.hash === '#practice') { show('practice', false); }
+  if (location.hash === '#hand') { show('hand', false); }
 })();
 </script>
 </body>
