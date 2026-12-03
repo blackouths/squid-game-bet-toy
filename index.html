@@ -516,6 +516,13 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
         <section aria-labelledby="h-play">
           <h2 id="h-play">Play a hand</h2>
           <p class="prose">You are dealt two cards and bet the flop, turn and river into one opponent, who calls. On each street, pick a cEV bet size, then set your squid bet in $: the bet that leaves them indifferent once their swing is counted, <i>f</i> &times; (pot + their swing). The hand goes on at that bet. Your range is polarised and balanced for the cEV size you pick; your two cards are one hand in it.</p>
+          <h3 id="h-method-p">Working it out in your head</h3>
+          <div class="read" aria-labelledby="h-method-p">
+            <p><b>1. Their swing</b> = (the difference in $ between winning the game and losing it) &times; (their probability of losing the game if they lose this pot). That probability is 1 &divide; <i>n</i>, where <i>n</i> is the number of players still without a button after you win this pot. If they already have a button, their swing is $0.</p>
+            <p><b>2. Your bet</b> = <i>f</i> &times; (pot + their swing), where <i>f</i> is the bet size as a fraction of the pot.</p>
+            <p><b>3. Shortcut</b>: the cEV bet + <i>f</i> &times; their swing. For a 75% pot bet, add 75% of their swing.</p>
+            <p>For 3e and 2e the shortcut does not hold: work the geometric size out on pot + their swing. All in is your stack either way.</p>
+          </div>
           <div class="hand" id="p-hand">
             <div class="hand-top"><b id="p-no"></b><span class="small" id="p-cap"></span></div>
             <div class="seats" id="p-seats" aria-hidden="true"></div>
