@@ -42,19 +42,21 @@ img { max-width: 100%; }
   --mark: #ffe45c;
   --mark-ring: #ffe45c;
   --suit: #c8102e;
+  --suit-d: #0b5cad;
+  --suit-c: #1a7f37;
   --sans: Archivo, "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #16181a; --ink: #f1f2f3; --ink-2: #d2d5d9; --mute: #a1a7ae; --rule: #3a3f45; --soft: #202327;
-    --regular: #8a9099; --faint: #4d535a; --accent: #8cabff; --mark: #7a6408; --mark-ring: #c9a70a; --suit: #ff8a8a;
+    --regular: #8a9099; --faint: #4d535a; --accent: #8cabff; --mark: #7a6408; --mark-ring: #c9a70a; --suit: #ff8a8a; --suit-d: #7db7ff; --suit-c: #63d38a;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --paper: #16181a; --ink: #f1f2f3; --ink-2: #d2d5d9; --mute: #a1a7ae; --rule: #3a3f45; --soft: #202327;
-  --regular: #8a9099; --faint: #4d535a; --accent: #8cabff; --mark: #7a6408; --mark-ring: #c9a70a; --suit: #ff8a8a;
+  --regular: #8a9099; --faint: #4d535a; --accent: #8cabff; --mark: #7a6408; --mark-ring: #c9a70a; --suit: #ff8a8a; --suit-d: #7db7ff; --suit-c: #63d38a;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -271,6 +273,8 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
 .card b { font-size: 1.125rem; font-weight: 800; }
 .card span { font-size: 1.125rem; }
 .card.red { color: var(--suit); }
+.four-colour .card.s-d { color: var(--suit-d); }
+.four-colour .card.s-c { color: var(--suit-c); }   /* the four-colour deck: spades in ink, hearts red, diamonds blue, clubs green */
 .card.down { border-style: dashed; border-color: var(--faint); background: var(--soft); }
 .street-line { font-weight: 700; }
 .presets button[aria-pressed="true"] { background: var(--mark); }
@@ -499,6 +503,7 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
       <aside class="rail" aria-label="Your hands">
         <dl class="score">
           <div><dt>Hands played</dt><dd id="p-hands"></dd></div>
+          <div><dt>Hands without a mistake</dt><dd id="p-clean"></dd></div>
           <div><dt>Bets made</dt><dd id="p-bets"></dd></div>
           <div><dt>On the money</dt><dd id="p-hits"></dd></div>
           <div><dt>Average miss</dt><dd id="p-miss"></dd></div>
@@ -508,6 +513,10 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
           <button type="button" class="switch" id="p-hint" role="switch" aria-checked="false"><span>Show their swing</span><i aria-hidden="true"></i></button>
           <p class="small">An easier game: their swing is worked out for you.</p>
         </div>
+        <div class="ctl">
+          <button type="button" class="switch" id="p-four" role="switch" aria-checked="true"><span>Four-colour deck</span><i aria-hidden="true"></i></button>
+          <p class="small">Spades black, hearts red, diamonds blue, clubs green.</p>
+        </div>
         <div class="ref"><span>The difference between winning the game and losing it</span><b id="p-gap"></b></div>
         <button type="button" class="ghost" id="p-reset">Start over</button>
       </aside>
@@ -515,7 +524,7 @@ h3 { font-weight: 700; font-size: 1rem; line-height: 1.3; }
       <div class="main">
         <section aria-labelledby="h-play">
           <h2 id="h-play">Play a hand</h2>
-          <p class="prose">You are dealt two cards and bet the flop, turn and river into one opponent, who calls. On each street, pick a cEV bet size, then set your squid bet in $: the bet that leaves them indifferent once their swing is counted, <i>f</i> &times; (pot + their swing). The hand goes on at that bet. Your range is polarised and balanced for the cEV size you pick; your two cards are one hand in it.</p>
+          <p class="prose">You are dealt two cards and bet the flop, turn and river into one opponent, who calls. On each street, pick a cEV bet size, then set your squid bet in $: the bet that leaves them indifferent once their swing is counted, <i>f</i> &times; (pot + their swing). The hand goes on at that bet, and a bet that is not on the money ends the hand. Your range is polarised and balanced for the cEV size you pick; your two cards are one hand in it.</p>
           <h3 id="h-method-p">Working it out in your head</h3>
           <div class="read" aria-labelledby="h-method-p">
             <p><b>1. Their swing</b> = (the difference in $ between winning the game and losing it) &times; (their probability of losing the game if they lose this pot). That probability is 1 &divide; <i>n</i>, where <i>n</i> is the number of players still without a button after you win this pot. If they already have a button, their swing is $0.</p>
@@ -1368,12 +1377,12 @@ function spread(items, gap, top, foot) {
   var SUIT_SIGN = { s: '&spades;', h: '&hearts;', d: '&diams;', c: '&clubs;' };
   var SUIT_NAME = { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' };
   var RANK_NAME = { A: 'ace', K: 'king', Q: 'queen', J: 'jack' };
-  var play = { no: 0, hands: 0, bets: 0, hits: 0, missSum: 0, hint: false, deal: null, t: 0, pot: 0, stack: 0, size: -1, answered: false, over: false, log: [] };
+  var play = { no: 0, hands: 0, clean: 0, bets: 0, hits: 0, missSum: 0, hint: false, missed: false, deal: null, t: 0, pot: 0, stack: 0, size: -1, answered: false, over: false, log: [] };
 
   function cardHTML(c, open) {
     if (!open) { return '<span class="card down" aria-label="card not dealt yet" role="img"></span>'; }
     var r = c.slice(0, -1), su = c.slice(-1);
-    return '<span class="card' + (su === 'h' || su === 'd' ? ' red' : '') + '" role="img" aria-label="' + (RANK_NAME[r] || r) + ' of ' + SUIT_NAME[su] + '">' +
+    return '<span class="card s-' + su + (su === 'h' || su === 'd' ? ' red' : '') + '" role="img" aria-label="' + (RANK_NAME[r] || r) + ' of ' + SUIT_NAME[su] + '">' +
       '<b>' + r + '</b><span aria-hidden="true">' + SUIT_SIGN[su] + '</span></span>';
   }
   function playBoard() {
@@ -1382,6 +1391,7 @@ function spread(items, gap, top, foot) {
   }
   function playScore() {
     $('p-hands').textContent = play.hands;
+    $('p-clean').textContent = play.clean;
     $('p-bets').textContent = play.bets;
     $('p-hits').textContent = play.hits;
     $('p-miss').textContent = play.bets ? pct1(play.missSum / play.bets) : 'no bets yet';
@@ -1435,7 +1445,7 @@ function spread(items, gap, top, foot) {
   function playNew(keepNumber) {
     var d = null, tries = 0, first = keepNumber ? play.no === 1 : play.no === 0;   /* a session opens on the main case: you have a button, they need one */
     do { d = dealHand(state.players, state.bill, Math.random); tries += 1; } while (tries < 40 && first && (d.youNeed || !d.oppNeeds));
-    play.deal = d; play.t = 0; play.pot = d.pot; play.stack = d.stack; play.size = -1; play.answered = false; play.over = false; play.log = [];
+    play.deal = d; play.t = 0; play.pot = d.pot; play.stack = d.stack; play.size = -1; play.answered = false; play.over = false; play.missed = false; play.log = [];
     if (!keepNumber) { play.no += 1; }
     var tv = tableView(d);
     $('p-no').textContent = 'Hand ' + play.no;
@@ -1489,8 +1499,12 @@ function spread(items, gap, top, foot) {
       }
       if (capped) { lines.push('That is all of your stack, so the squid bet is all in: ' + money(st.target) + '.'); }
     }
-    var nextPot = play.pot + 2 * st.target, left = play.stack - st.target, end = play.t === 2 || left < 0.5;
-    lines.push(play.t === 2
+    var nextPot = play.pot + 2 * st.target, left = play.stack - st.target;
+    play.missed = g.band !== 'hit';   /* a mistake ends the hand */
+    var end = play.missed || play.t === 2 || left < 0.5;
+    lines.push(play.missed
+      ? 'A bet that is not on the money ends the hand.'
+      : play.t === 2
       ? 'They call. The final pot is ' + money(play.pot) + ' + 2 × ' + money(st.target) + ' = ' + money(nextPot) + '.'
       : 'They call, and the hand goes on at the squid bet: pot ' + money(play.pot) + ' + 2 × ' + money(st.target) + ' = ' + money(nextPot) +
         (left < 0.5 ? ', with you all in.' : ', with ' + money(left) + ' behind.'));
@@ -1523,9 +1537,13 @@ function spread(items, gap, top, foot) {
   function playFinish() {
     play.over = true;
     play.hands += 1;
+    if (!play.missed) { play.clean += 1; }
     playScore();
     playBoard();
-    $('p-street').textContent = 'Final pot ' + money(play.pot) + (play.stack < 0.5 ? DOT + 'all in' : DOT + money(play.stack) + ' behind');
+    var lastStreet = play.log[play.log.length - 1].street.toLowerCase();
+    $('p-street').textContent = play.missed
+      ? 'The hand ended on the ' + lastStreet + ', after a bet that was not on the money'
+      : 'Final pot ' + money(play.pot) + (play.stack < 0.5 ? DOT + 'all in' : DOT + money(play.stack) + ' behind');
     $('p-sum').hidden = true;
     $('p-sizing').hidden = true;
     $('p-result').hidden = true;
@@ -1537,7 +1555,7 @@ function spread(items, gap, top, foot) {
         '</td><td>' + money(r.bet) + '</td><td' + (r.band === 'hit' ? ' class="hit"' : '') + '>' + (Math.abs(r.miss) < 0.0005 ? 'exact' : (r.miss < 0 ? MINUS : '+') + pct1(Math.abs(r.miss))) + '</td></tr>';
     });
     $('p-table').innerHTML = h + '</tbody>';
-    $('p-total').innerHTML = 'Your bets came to <b>' + money(mine) + '</b> against <b>' + money(right) + '</b> for the squid bets that leave them indifferent' +
+    $('p-total').innerHTML = (play.missed ? 'The hand ended on the ' + lastStreet + '. ' : 'No mistakes. ') + 'Your bets came to <b>' + money(mine) + '</b> against <b>' + money(right) + '</b> for the squid bets that leave them indifferent' +
       (right > 0 && Math.abs(mine - right) >= 0.5 ? ' (' + rel(right, mine) + ')' : '') + '. ' + hits + ' of ' + play.log.length + ' on the money.';
     $('p-say').textContent = 'The hand is over. ' + hits + ' of ' + play.log.length + ' bets on the money.';
     $('p-end').hidden = false;
@@ -1569,8 +1587,21 @@ function spread(items, gap, top, foot) {
     $('p-hint').setAttribute('aria-checked', String(play.hint));
     if (!play.over) { playTiles(); }
   });
+  /* The four-colour deck is on unless the viewer has turned it off; the browser remembers the choice where it can. */
+  var DECK_KEY = 'squid-bet-toy-deck', four = true;
+  try { four = localStorage.getItem(DECK_KEY) !== 'two'; } catch (e) { /* no storage: the four-colour deck */ }
+  function showDeck() {
+    $('view-hand').classList.toggle('four-colour', four);
+    $('p-four').setAttribute('aria-checked', String(four));
+  }
+  $('p-four').addEventListener('click', function () {
+    four = !four;
+    try { localStorage.setItem(DECK_KEY, four ? 'four' : 'two'); } catch (e) { /* the choice then lasts for this visit */ }
+    showDeck();
+  });
+  showDeck();
   $('p-reset').addEventListener('click', function () {
-    play.no = 0; play.hands = 0; play.bets = 0; play.hits = 0; play.missSum = 0;
+    play.no = 0; play.hands = 0; play.clean = 0; play.bets = 0; play.hits = 0; play.missSum = 0;
     playScore();
     playNew(false);
   });
